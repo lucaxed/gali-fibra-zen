@@ -11,27 +11,67 @@ import { Progress } from "@/components/ui/progress";
 import type { Selection } from "./PlanConfigurator";
 import { fibraPlans, tvPlans, tvAddons, mobilePlans, fixoPlans, satellitePlans, DECODER_EXTRA_PRICE } from "@/constants/plans";
 
+// --- DNI/NIE validation ---
+function validateDNI(dni: string): boolean {
+  const letters = 'TRWAGMYFPDXBNJZSQVHLCKE';
+  const upper = dni.toUpperCase().trim();
+  const nieRegex = /^[XYZ]\d{7}[A-Z]$/;
+  const dniRegex = /^(\d{8})([A-Z])$/;
+  if (nieRegex.test(upper)) {
+    const nieNum = upper.replace('X','0').replace('Y','1').replace('Z','2');
+    const num = parseInt(nieNum.slice(0,8));
+    return letters[num % 23] === upper.slice(-1);
+  }
+  if (dniRegex.test(upper)) {
+    const num = parseInt(upper.slice(0,8));
+    return letters[num % 23] === upper.slice(-1);
+  }
+  return false;
+}
+
+// --- Age validation (18+) ---
+function getMaxBirthDate(): string {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - 18);
+  return d.toISOString().split("T")[0];
+}
+
+function isAtLeast18(dateStr: string): boolean {
+  if (!dateStr) return false;
+  const birth = new Date(dateStr);
+  const today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+  return age >= 18;
+}
+
 const personalSchema = z.object({
-  fullName: z.string().min(2, "Introduce o teu nome"),
-  birthDate: z.string().min(1, "Introduce a data"),
-  dniNie: z.string().min(7, "DNI/NIE inválido"),
-  phone: z.string().min(9, "Teléfono inválido"),
-  email: z.string().email("Email inválido"),
-  street: z.string().min(2, "Introduce a rúa"),
-  number: z.string().min(1, "Número"),
+  fullName: z.string().min(2, "Introduce o teu nome").max(100),
+  birthDate: z.string().min(1, "Introduce a data").refine(isAtLeast18, "Debes ser maior de 18 anos para contratar"),
+  dniNie: z.string().min(7, "DNI/NIE inválido").max(12).refine(validateDNI, "DNI / NIE non válido. Comproba o número e a letra."),
+  phone: z.string().min(9, "Teléfono inválido").max(15),
+  email: z.string().email("Email inválido").max(255),
+  street: z.string().min(2, "Introduce a rúa").max(200),
+  number: z.string().min(1, "Número").max(10),
   floor: z.string().optional(),
-  city: z.string().min(2, "Concello"),
-  postalCode: z.string().min(5, "CP inválido"),
+  city: z.string().min(2, "Concello").max(100),
+  postalCode: z.string().min(5, "CP inválido").max(5),
 });
 
 const bankSchema = z.object({
-  iban: z.string().min(20, "IBAN inválido"),
-  accountHolder: z.string().min(2, "Titular da conta"),
+  iban: z.string().min(20, "IBAN inválido").max(34),
+  accountHolder: z.string().min(2, "Titular da conta").max(100),
   sepaConsent: z.literal(true, { errorMap: () => ({ message: "Debes autorizar a domiciliación" }) }),
 });
 
 type PersonalData = z.infer<typeof personalSchema>;
 type BankData = z.infer<typeof bankSchema>;
+
+interface DocFile {
+  file: File | null;
+  error: string | null;
+}
 
 interface Props {
   selection: Selection;
@@ -41,12 +81,21 @@ interface Props {
 const ContractingWizard = ({ selection, onClose }: Props) => {
   const [wizStep, setWizStep] = useState(0);
   const [personalData, setPersonalData] = useState<PersonalData | null>(null);
-  const [files, setFiles] = useState<{ dni: File | null; bank: File | null }>({ dni: null, bank: null });
+  const [docs, setDocs] = useState<{
+    dniFront: DocFile;
+    dniBack: DocFile;
+    bankProof: DocFile;
+  }>({
+    dniFront: { file: null, error: null },
+    dniBack: { file: null, error: null },
+    bankProof: { file: null, error: null },
+  });
   const [submitted, setSubmitted] = useState(false);
   const [coverageChecking, setCoverageChecking] = useState(false);
   const [coverageOk, setCoverageOk] = useState(false);
+  const [dniValid, setDniValid] = useState<boolean | null>(null);
 
-  const personalForm = useForm<PersonalData>({ resolver: zodResolver(personalSchema) });
+  const personalForm = useForm<PersonalData>({ resolver: zodResolver(personalSchema), mode: "onBlur" });
   const bankForm = useForm<BankData>({ resolver: zodResolver(bankSchema) });
 
   const total = () => {
@@ -61,23 +110,56 @@ const ContractingWizard = ({ selection, onClose }: Props) => {
     return t;
   };
 
-  const handleFileChange = useCallback((type: "dni" | "bank", file: File | null) => {
+  const handleDocFile = useCallback((key: "dniFront" | "dniBack" | "bankProof", file: File | null) => {
     if (file && file.size > 10 * 1024 * 1024) {
-      alert("O arquivo non pode superar 10 MB");
+      setDocs(d => ({ ...d, [key]: { file: null, error: "O arquivo non pode superar 10 MB" } }));
       return;
     }
-    setFiles(f => ({ ...f, [type]: file }));
+    if (file) {
+      const validTypes = ["image/jpeg", "image/png", "application/pdf"];
+      if (!validTypes.includes(file.type)) {
+        setDocs(d => ({ ...d, [key]: { file: null, error: "Formato non válido. Usa JPG, PNG ou PDF" } }));
+        return;
+      }
+    }
+    setDocs(d => ({ ...d, [key]: { file, error: null } }));
   }, []);
+
+  const removeDoc = useCallback((key: "dniFront" | "dniBack" | "bankProof") => {
+    setDocs(d => ({ ...d, [key]: { file: null, error: null } }));
+  }, []);
+
+  const handleDniBlur = () => {
+    const val = personalForm.getValues("dniNie");
+    if (val && val.length >= 7) {
+      setDniValid(validateDNI(val));
+    } else {
+      setDniValid(null);
+    }
+  };
 
   const handlePersonalSubmit = (data: PersonalData) => {
     setPersonalData(data);
-    // Simulate coverage check
     setCoverageChecking(true);
     setTimeout(() => {
       setCoverageChecking(false);
       setCoverageOk(true);
       setWizStep(1);
     }, 2000);
+  };
+
+  const validateDocs = (): boolean => {
+    let valid = true;
+    const newDocs = { ...docs };
+    if (!docs.dniFront.file) { newDocs.dniFront = { ...newDocs.dniFront, error: "Debes subir o anverso do DNI/NIE" }; valid = false; }
+    if (!docs.dniBack.file) { newDocs.dniBack = { ...newDocs.dniBack, error: "Debes subir o reverso do DNI/NIE" }; valid = false; }
+    if (!docs.bankProof.file) { newDocs.bankProof = { ...newDocs.bankProof, error: "Debes subir o comprobante bancario" }; valid = false; }
+    setDocs(newDocs);
+    return valid;
+  };
+
+  const handleDocsNext = () => {
+    if (validateDocs()) setWizStep(2);
   };
 
   const handleBankSubmit = () => {
@@ -90,6 +172,12 @@ const ContractingWizard = ({ selection, onClose }: Props) => {
 
   const stepLabels = ["Datos persoais", "Documentación", "Datos bancarios", "Confirmación"];
   const progress = ((wizStep + 1) / 4) * 100;
+
+  const docZones: { key: "dniFront" | "dniBack" | "bankProof"; icon: string; label: string; subtext?: string }[] = [
+    { key: "dniFront", icon: "📄", label: "DNI / NIE — Parte dianteira (anverso)" },
+    { key: "dniBack", icon: "📄", label: "DNI / NIE — Parte traseira (reverso)" },
+    { key: "bankProof", icon: "🏦", label: "Comprobante de titularidade bancaria", subtext: "Extracto bancario, certificado de conta ou captura que mostre o teu nome e IBAN" },
+  ];
 
   if (submitted) {
     return (
@@ -109,7 +197,7 @@ const ContractingWizard = ({ selection, onClose }: Props) => {
           </motion.div>
           <h2 className="text-3xl font-heading font-extrabold mb-4">Solicitude enviada!</h2>
           <p className="text-muted-foreground mb-2">
-            Recibirás un email de confirmación en breve.
+            Solicitude enviada. Contactaremos contigo en menos de 24h para confirmar a instalación.
           </p>
           <p className="text-muted-foreground mb-6">
             📅 Data estimada de instalación: <strong className="text-foreground">48h laborables</strong>
@@ -160,19 +248,66 @@ const ContractingWizard = ({ selection, onClose }: Props) => {
               onSubmit={personalForm.handleSubmit(handlePersonalSubmit)} className="space-y-4"
             >
               <div className="grid sm:grid-cols-2 gap-4">
-                <div><Label className="text-sm font-body">Nome completo</Label><Input {...personalForm.register("fullName")} className="mt-1" />{personalForm.formState.errors.fullName && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.fullName.message}</p>}</div>
-                <div><Label className="text-sm font-body">Data de nacemento</Label><Input type="date" {...personalForm.register("birthDate")} className="mt-1" />{personalForm.formState.errors.birthDate && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.birthDate.message}</p>}</div>
-                <div><Label className="text-sm font-body">DNI / NIE</Label><Input {...personalForm.register("dniNie")} className="mt-1" placeholder="12345678A" />{personalForm.formState.errors.dniNie && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.dniNie.message}</p>}</div>
-                <div><Label className="text-sm font-body">Teléfono</Label><Input {...personalForm.register("phone")} className="mt-1" placeholder="600 000 000" />{personalForm.formState.errors.phone && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.phone.message}</p>}</div>
+                <div>
+                  <Label className="text-sm font-body">Nome completo</Label>
+                  <Input {...personalForm.register("fullName")} className="mt-1" />
+                  {personalForm.formState.errors.fullName && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.fullName.message}</p>}
+                </div>
+                <div>
+                  <Label className="text-sm font-body">Data de nacemento</Label>
+                  <Input type="date" max={getMaxBirthDate()} {...personalForm.register("birthDate")} className="mt-1" />
+                  {personalForm.formState.errors.birthDate && (
+                    <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.birthDate.message}</p>
+                  )}
+                </div>
+                <div>
+                  <Label className="text-sm font-body">DNI / NIE</Label>
+                  <div className="relative">
+                    <Input
+                      {...personalForm.register("dniNie", { onBlur: handleDniBlur })}
+                      className="mt-1 pr-10"
+                      placeholder="12345678A"
+                    />
+                    {dniValid !== null && (
+                      <span className={`absolute right-3 top-1/2 -translate-y-1/2 mt-0.5 text-lg ${dniValid ? "text-green-500" : "text-destructive"}`}>
+                        {dniValid ? "✓" : "✗"}
+                      </span>
+                    )}
+                  </div>
+                  {personalForm.formState.errors.dniNie && (
+                    <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.dniNie.message}</p>
+                  )}
+                </div>
+                <div>
+                  <Label className="text-sm font-body">Teléfono</Label>
+                  <Input {...personalForm.register("phone")} className="mt-1" placeholder="600 000 000" />
+                  {personalForm.formState.errors.phone && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.phone.message}</p>}
+                </div>
               </div>
-              <div><Label className="text-sm font-body">Email</Label><Input type="email" {...personalForm.register("email")} className="mt-1" />{personalForm.formState.errors.email && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.email.message}</p>}</div>
+              <div>
+                <Label className="text-sm font-body">Email</Label>
+                <Input type="email" {...personalForm.register("email")} className="mt-1" />
+                {personalForm.formState.errors.email && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.email.message}</p>}
+              </div>
               <h4 className="font-heading font-bold text-sm pt-4">Enderezo de instalación</h4>
               <div className="grid sm:grid-cols-3 gap-4">
-                <div className="sm:col-span-2"><Label className="text-sm font-body">Rúa</Label><Input {...personalForm.register("street")} className="mt-1" />{personalForm.formState.errors.street && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.street.message}</p>}</div>
+                <div className="sm:col-span-2">
+                  <Label className="text-sm font-body">Rúa</Label>
+                  <Input {...personalForm.register("street")} className="mt-1" />
+                  {personalForm.formState.errors.street && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.street.message}</p>}
+                </div>
                 <div><Label className="text-sm font-body">Número</Label><Input {...personalForm.register("number")} className="mt-1" /></div>
                 <div><Label className="text-sm font-body">Piso/Porta</Label><Input {...personalForm.register("floor")} className="mt-1" /></div>
-                <div><Label className="text-sm font-body">Concello</Label><Input {...personalForm.register("city")} className="mt-1" />{personalForm.formState.errors.city && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.city.message}</p>}</div>
-                <div><Label className="text-sm font-body">CP</Label><Input {...personalForm.register("postalCode")} className="mt-1" placeholder="15001" />{personalForm.formState.errors.postalCode && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.postalCode.message}</p>}</div>
+                <div>
+                  <Label className="text-sm font-body">Concello</Label>
+                  <Input {...personalForm.register("city")} className="mt-1" />
+                  {personalForm.formState.errors.city && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.city.message}</p>}
+                </div>
+                <div>
+                  <Label className="text-sm font-body">CP</Label>
+                  <Input {...personalForm.register("postalCode")} className="mt-1" placeholder="15001" />
+                  {personalForm.formState.errors.postalCode && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.postalCode.message}</p>}
+                </div>
               </div>
               <Button type="submit" className="w-full bg-primary text-primary-foreground font-heading font-bold py-6 rounded-xl mt-4">
                 Continuar
@@ -180,7 +315,7 @@ const ContractingWizard = ({ selection, onClose }: Props) => {
             </motion.form>
           )}
 
-          {/* Step 1: Documents */}
+          {/* Step 1: Documents — 3 mandatory upload zones */}
           {wizStep === 1 && (
             <motion.div key="docs" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
               {coverageOk && (
@@ -189,41 +324,67 @@ const ContractingWizard = ({ selection, onClose }: Props) => {
                   <span className="text-sm font-body text-foreground">Cobertura confirmada na túa zona!</span>
                 </div>
               )}
-              {[
-                { key: "dni" as const, icon: "📄", label: "Foto do DNI / NIE (anverso e reverso)", accept: ".jpg,.jpeg,.png,.pdf" },
-                { key: "bank" as const, icon: "🏦", label: "Comprobante de titularidade bancaria ou IBAN", accept: ".jpg,.jpeg,.png,.pdf" },
-              ].map(doc => (
-                <div key={doc.key} className="glass-card p-6">
-                  <div className="flex items-center gap-3 mb-4">
-                    <span className="text-2xl">{doc.icon}</span>
-                    <span className="font-body text-sm">{doc.label}</span>
+
+              {docZones.map(zone => (
+                <div key={zone.key} className="glass-card p-6">
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">{zone.icon}</span>
+                      <span className="font-body text-sm font-medium">{zone.label}</span>
+                    </div>
+                    <span className="text-xs font-heading font-bold px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">Obrigatorio</span>
                   </div>
-                  <label className="border-2 border-dashed border-border rounded-xl p-8 flex flex-col items-center cursor-pointer hover:border-primary/40 transition-colors">
-                    <input
-                      type="file"
-                      accept={doc.accept}
-                      className="hidden"
-                      onChange={e => handleFileChange(doc.key, e.target.files?.[0] || null)}
-                    />
-                    {files[doc.key] ? (
+                  {zone.subtext && <p className="text-xs text-muted-foreground ml-10 mb-3">{zone.subtext}</p>}
+
+                  {docs[zone.key].file ? (
+                    <div className="border-2 border-primary/30 rounded-xl p-4 flex items-center justify-between bg-primary/5">
                       <div className="flex items-center gap-3">
-                        <span className="text-secondary text-xl">✓</span>
-                        <span className="text-sm font-body">{files[doc.key]!.name}</span>
-                        <span className="text-xs text-muted-foreground">({(files[doc.key]!.size / 1024 / 1024).toFixed(1)} MB)</span>
+                        <span className="text-primary text-xl">✓</span>
+                        <div>
+                          <p className="text-sm font-body font-medium">{docs[zone.key].file!.name}</p>
+                          <p className="text-xs text-muted-foreground">{(docs[zone.key].file!.size / 1024 / 1024).toFixed(1)} MB</p>
+                        </div>
                       </div>
-                    ) : (
-                      <>
-                        <span className="text-3xl mb-2">📎</span>
-                        <span className="text-sm text-muted-foreground">Arrastra ou preme para subir</span>
-                        <span className="text-xs text-muted-foreground mt-1">JPG, PNG ou PDF · Máx 10 MB</span>
-                      </>
-                    )}
-                  </label>
+                      <button onClick={() => removeDoc(zone.key)} className="text-xs text-destructive hover:underline font-body">
+                        Eliminar
+                      </button>
+                    </div>
+                  ) : (
+                    <label
+                      className={`border-2 border-dashed rounded-xl p-6 flex flex-col items-center cursor-pointer transition-colors ${
+                        docs[zone.key].error ? "border-destructive/50 bg-destructive/5" : "border-primary/30 hover:border-primary/60"
+                      }`}
+                      onDragOver={e => { e.preventDefault(); e.stopPropagation(); }}
+                      onDrop={e => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const file = e.dataTransfer.files?.[0] || null;
+                        handleDocFile(zone.key, file);
+                      }}
+                    >
+                      <input
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.pdf"
+                        className="hidden"
+                        onChange={e => handleDocFile(zone.key, e.target.files?.[0] || null)}
+                      />
+                      <span className="text-3xl mb-2">📎</span>
+                      <span className="text-sm text-muted-foreground">Arrastra ou preme para subir</span>
+                      <span className="text-xs text-muted-foreground mt-1">JPG, PNG ou PDF · Máx 10 MB</span>
+                    </label>
+                  )}
+
+                  {docs[zone.key].error && (
+                    <p className="text-xs text-destructive mt-2">{docs[zone.key].error}</p>
+                  )}
                 </div>
               ))}
+
               <div className="flex gap-4">
                 <Button variant="outline" onClick={() => setWizStep(0)} className="flex-1 rounded-xl">Anterior</Button>
-                <Button onClick={() => setWizStep(2)} disabled={!files.dni || !files.bank} className="flex-1 bg-primary text-primary-foreground rounded-xl font-heading font-bold">Continuar</Button>
+                <Button onClick={handleDocsNext} className="flex-1 bg-primary text-primary-foreground rounded-xl font-heading font-bold">
+                  Continuar
+                </Button>
               </div>
             </motion.div>
           )}
@@ -233,8 +394,16 @@ const ContractingWizard = ({ selection, onClose }: Props) => {
             <motion.form key="bank" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
               onSubmit={bankForm.handleSubmit(handleBankSubmit)} className="space-y-4"
             >
-              <div><Label className="text-sm font-body">IBAN</Label><Input {...bankForm.register("iban")} className="mt-1" placeholder="ES00 0000 0000 0000 0000 0000" />{bankForm.formState.errors.iban && <p className="text-xs text-destructive mt-1">{bankForm.formState.errors.iban.message}</p>}</div>
-              <div><Label className="text-sm font-body">Titular da conta</Label><Input {...bankForm.register("accountHolder")} className="mt-1" />{bankForm.formState.errors.accountHolder && <p className="text-xs text-destructive mt-1">{bankForm.formState.errors.accountHolder.message}</p>}</div>
+              <div>
+                <Label className="text-sm font-body">IBAN</Label>
+                <Input {...bankForm.register("iban")} className="mt-1" placeholder="ES00 0000 0000 0000 0000 0000" />
+                {bankForm.formState.errors.iban && <p className="text-xs text-destructive mt-1">{bankForm.formState.errors.iban.message}</p>}
+              </div>
+              <div>
+                <Label className="text-sm font-body">Titular da conta</Label>
+                <Input {...bankForm.register("accountHolder")} className="mt-1" />
+                {bankForm.formState.errors.accountHolder && <p className="text-xs text-destructive mt-1">{bankForm.formState.errors.accountHolder.message}</p>}
+              </div>
               <div className="flex items-start gap-3 pt-4">
                 <Checkbox
                   checked={bankForm.watch("sepaConsent") === true}
@@ -267,6 +436,31 @@ const ContractingWizard = ({ selection, onClose }: Props) => {
                 <div className="border-t border-border mt-4 pt-4 flex justify-between">
                   <span className="font-heading font-bold text-lg">Total mensual</span>
                   <span className="text-2xl font-heading font-extrabold">{total().toFixed(2)}€</span>
+                </div>
+              </div>
+
+              {personalData && (
+                <div className="glass-card p-6">
+                  <h4 className="font-heading font-bold text-sm mb-3">Datos do cliente</h4>
+                  <div className="text-sm font-body text-muted-foreground space-y-1">
+                    <p><strong className="text-foreground">{personalData.fullName}</strong></p>
+                    <p>DNI/NIE: {personalData.dniNie} · Tel: {personalData.phone}</p>
+                    <p>{personalData.email}</p>
+                    <p>{personalData.street} {personalData.number}{personalData.floor ? `, ${personalData.floor}` : ""} — {personalData.city} ({personalData.postalCode})</p>
+                  </div>
+                </div>
+              )}
+
+              <div className="glass-card p-6">
+                <h4 className="font-heading font-bold text-sm mb-3">Documentación subida</h4>
+                <div className="text-sm font-body space-y-1">
+                  {docZones.map(z => (
+                    <div key={z.key} className="flex items-center gap-2">
+                      <span className="text-primary">✓</span>
+                      <span className="text-muted-foreground">{z.label}:</span>
+                      <span className="font-medium">{docs[z.key].file?.name}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
 

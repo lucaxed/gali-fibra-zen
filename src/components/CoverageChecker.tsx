@@ -123,18 +123,38 @@ const CoverageChecker = () => {
       setTimeout(() => map.invalidateSize(), 300);
       setTimeout(() => map.invalidateSize(), 1000);
 
-      // Add pulsing circle markers for each municipio
-      municipioCenters.forEach((mc) => {
-        const pulsingIcon = L.divIcon({
-          className: "coverage-pulse-marker",
-          html: `<div class="pulse-dot"></div><div class="pulse-ring"></div>`,
-          iconSize: [16, 16],
-          iconAnchor: [8, 8],
-        });
-        const marker = L.marker([mc.lat, mc.lng], { icon: pulsingIcon })
-          .addTo(map)
-          .bindTooltip(mc.name, { direction: "top", offset: [0, -10] });
-        municipioMarkersRef.current.push(marker);
+      // Draw coverage polygons for each municipio
+      COVERAGE_DATA.municipios.forEach((m) => {
+        const addrs = (COVERAGE_DATA.addresses as Record<string, Address[]>)[m.id] || [];
+        if (addrs.length === 0) return;
+
+        const points: [number, number][] = addrs.map((a) => [a.lat, a.lng]);
+        const center = municipioCenters.find((mc) => mc.id === m.id);
+
+        if (points.length < 3) {
+          // Too few points for polygon — draw a circle
+          const c = center || { lat: points[0][0], lng: points[0][1] };
+          const circle = L.circle([c.lat, c.lng], {
+            radius: 1500,
+            color: "#5bc993",
+            fillColor: "#5bc993",
+            fillOpacity: 0.35,
+            weight: 1.5,
+            opacity: 0.6,
+          }).addTo(map).bindTooltip(m.name, { direction: "top", sticky: true });
+          municipioMarkersRef.current.push(circle);
+        } else {
+          const hull = convexHull(points);
+          const expanded = expandPolygon(hull, 1.3);
+          const polygon = L.polygon(expanded as [number, number][], {
+            color: "#1a6b4a",
+            fillColor: "#5bc993",
+            fillOpacity: 0.35,
+            weight: 1.5,
+            opacity: 0.7,
+          }).addTo(map).bindTooltip(m.name, { direction: "top", sticky: true });
+          municipioMarkersRef.current.push(polygon);
+        }
       });
     };
 

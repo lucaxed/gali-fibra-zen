@@ -14,7 +14,72 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      contracts: {
+        Row: {
+          apelidos: string
+          banco_url: string | null
+          concello: string
+          cp: string
+          created_at: string
+          data_nacemento: string
+          dni_anverso_url: string | null
+          dni_nie: string
+          dni_reverso_url: string | null
+          email: string
+          enderezo: string
+          iban: string
+          id: string
+          nome: string
+          plan_seleccionado: string
+          precio_total: number
+          status: string
+          telefono: string
+          titular_conta: string
+        }
+        Insert: {
+          apelidos: string
+          banco_url?: string | null
+          concello: string
+          cp: string
+          created_at?: string
+          data_nacemento: string
+          dni_anverso_url?: string | null
+          dni_nie: string
+          dni_reverso_url?: string | null
+          email: string
+          enderezo: string
+          iban: string
+          id?: string
+          nome: string
+          plan_seleccionado: string
+          precio_total: number
+          status?: string
+          telefono: string
+          titular_conta: string
+        }
+        Update: {
+          apelidos?: string
+          banco_url?: string | null
+          concello?: string
+          cp?: string
+          created_at?: string
+          data_nacemento?: string
+          dni_anverso_url?: string | null
+          dni_nie?: string
+          dni_reverso_url?: string | null
+          email?: string
+          enderezo?: string
+          iban?: string
+          id?: string
+          nome?: string
+          plan_seleccionado?: string
+          precio_total?: number
+          status?: string
+          telefono?: string
+          titular_conta?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

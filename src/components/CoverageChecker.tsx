@@ -88,6 +88,10 @@ const CoverageChecker = () => {
       }).addTo(map);
       mapRef.current = map;
 
+      // Fix tile rendering when container was hidden/zero-size at init
+      setTimeout(() => map.invalidateSize(), 300);
+      setTimeout(() => map.invalidateSize(), 1000);
+
       // Add pulsing circle markers for each municipio
       municipioCenters.forEach((mc) => {
         const pulsingIcon = L.divIcon({

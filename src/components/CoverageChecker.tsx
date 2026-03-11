@@ -25,7 +25,7 @@ const CoverageChecker = () => {
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
   const [showMunicipioDropdown, setShowMunicipioDropdown] = useState(false);
   const [showAddressDropdown, setShowAddressDropdown] = useState(false);
-  const [showNoCoverage, setShowNocoverage] = useState(false);
+  const [showNoCoverage, setShowNoCoverage] = useState(false);
   const [leadName, setLeadName] = useState("");
   const [leadPhone, setLeadPhone] = useState("");
   const [leadSent, setLeadSent] = useState(false);
@@ -113,24 +113,19 @@ const CoverageChecker = () => {
     setShowMunicipioDropdown(false);
     setAddressQuery("");
     setSelectedAddress(null);
-    setShowNocover(false);
+    setShowNoCoverage(false);
     setShowConfetti(false);
 
-    // Fly to municipio
     const center = municipioCenters.find((mc) => mc.id === m.id);
     if (center && mapRef.current) {
       mapRef.current.flyTo([center.lat, center.lng], 12, { duration: 1.2 });
     }
 
-    // Remove pin marker if exists
     if (markerRef.current) {
       markerRef.current.remove();
       markerRef.current = null;
     }
   }, [municipioCenters]);
-
-  // Fix: the setter name
-  const setShowNocover = setShowNocover_; // will fix below
 
   const handleSelectAddress = useCallback((a: Address) => {
     setSelectedAddress(a);
@@ -140,10 +135,8 @@ const CoverageChecker = () => {
     const L = leafletRef.current;
     if (!L || !mapRef.current) return;
 
-    // Fly to address
     mapRef.current.flyTo([a.lat, a.lng], 16, { duration: 1.2 });
 
-    // Remove old marker
     if (markerRef.current) markerRef.current.remove();
 
     const greenIcon = new L.Icon({
@@ -160,7 +153,6 @@ const CoverageChecker = () => {
       .bindPopup(`<strong>${a.text}</strong><br/>✅ Cobertura dispoñible aquí`)
       .openPopup();
 
-    // Confetti
     setShowConfetti(true);
     setTimeout(() => setShowConfetti(false), 3000);
   }, []);
@@ -170,7 +162,7 @@ const CoverageChecker = () => {
     setMunicipioQuery("");
     setAddressQuery("");
     setSelectedAddress(null);
-    setShowNocover(false);
+    setShowNoCoverage(false);
     setShowConfetti(false);
     if (markerRef.current) { markerRef.current.remove(); markerRef.current = null; }
     if (mapRef.current) mapRef.current.flyTo([42.88, -8.54], 8, { duration: 1.2 });
@@ -179,18 +171,16 @@ const CoverageChecker = () => {
   const handleMunicipioBlur = () => {
     setTimeout(() => {
       setShowMunicipioDropdown(false);
-      // Check if typed text doesn't match any municipio
       if (!selectedMunicipio && municipioQuery.length >= 2) {
         const q = municipioQuery.toLowerCase();
         const found = COVERAGE_DATA.municipios.some((m) => m.name.toLowerCase().includes(q));
-        if (!found) setShowNocover(true);
+        if (!found) setShowNoCoverage(true);
       }
     }, 200);
   };
 
   const handleLeadSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Send via mailto (MVP)
     window.location.href = `mailto:info@galifibra.es?subject=Solicitude cobertura - ${leadName}&body=Nome: ${leadName}%0ATeléfono: ${leadPhone}%0AMunicipio buscado: ${municipioQuery}`;
     setLeadSent(true);
   };
@@ -201,7 +191,7 @@ const CoverageChecker = () => {
 
   return (
     <section id="cobertura" className="relative py-20 md:py-32 overflow-hidden" style={{ background: "#0d2b1e" }}>
-      {/* Animated gradient mesh */}
+      {/* Gradient mesh */}
       <div className="absolute inset-0 opacity-40 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full blur-3xl animate-pulse" style={{ background: "radial-gradient(circle, hsl(152 50% 56% / 0.4), transparent)" }} />
         <div className="absolute bottom-0 right-1/4 w-80 h-80 rounded-full blur-3xl animate-pulse" style={{ background: "radial-gradient(circle, hsl(200 55% 40% / 0.3), transparent)", animationDelay: "1s" }} />
@@ -236,7 +226,7 @@ const CoverageChecker = () => {
           </p>
         </ScrollReveal>
 
-        {/* MAP — desktop: above inputs, mobile: below inputs */}
+        {/* MAP — desktop above, mobile below inputs */}
         <ScrollReveal>
           <div className="hidden md:block mb-8">
             <div
@@ -260,7 +250,7 @@ const CoverageChecker = () => {
                   onChange={(e) => {
                     setMunicipioQuery(e.target.value);
                     setShowMunicipioDropdown(true);
-                    setShowNocover(false);
+                    setShowNoCoverage(false);
                     if (selectedMunicipio) resetMunicipio();
                   }}
                   className="w-full h-12 px-4 rounded-xl text-sm font-body outline-none transition-all duration-200"
@@ -343,14 +333,14 @@ const CoverageChecker = () => {
               )}
             </AnimatePresence>
 
-            {/* Mobile map — below inputs */}
-            <div className="block md:hidden">
+            {/* Mobile map */}
+            {typeof window !== "undefined" && window.innerWidth < 768 && (
               <div
                 ref={mapContainerRef}
-                className="rounded-[20px] overflow-hidden h-[260px]"
+                className="rounded-[20px] overflow-hidden h-[260px] md:hidden"
                 style={{ boxShadow: "0 0 40px rgba(91,201,147,0.2)" }}
               />
-            </div>
+            )}
 
             {/* RESULT A — Coverage available */}
             <AnimatePresence>
@@ -363,21 +353,11 @@ const CoverageChecker = () => {
                   className="rounded-2xl p-6 md:p-8 text-center"
                   style={{ background: "rgba(91,201,147,0.15)", border: "1px solid rgba(91,201,147,0.4)" }}
                 >
-                  {/* Animated checkmark */}
-                  <motion.svg
-                    width="64" height="64" viewBox="0 0 64 64" className="mx-auto mb-4"
-                    initial="hidden" animate="visible"
-                  >
-                    <motion.circle
-                      cx="32" cy="32" r="28" fill="none" stroke="#5bc993" strokeWidth="3"
-                      initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-                      transition={{ duration: 0.6 }}
-                    />
-                    <motion.path
-                      d="M20 33 L28 41 L44 25" fill="none" stroke="#5bc993" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
-                      initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-                      transition={{ duration: 0.4, delay: 0.5 }}
-                    />
+                  <motion.svg width="64" height="64" viewBox="0 0 64 64" className="mx-auto mb-4" initial="hidden" animate="visible">
+                    <motion.circle cx="32" cy="32" r="28" fill="none" stroke="#5bc993" strokeWidth="3"
+                      initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6 }} />
+                    <motion.path d="M20 33 L28 41 L44 25" fill="none" stroke="#5bc993" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
+                      initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, delay: 0.5 }} />
                   </motion.svg>
                   <p className="text-xl md:text-2xl font-heading font-bold mb-2" style={{ color: "#5bc993" }}>
                     ¡Perfecto! Hai cobertura na túa dirección
@@ -401,18 +381,16 @@ const CoverageChecker = () => {
 
             {/* RESULT B — No coverage */}
             <AnimatePresence>
-              {showNoCovarage && (
+              {showNoCoverage && (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
                   className="rounded-2xl p-6 md:p-8"
                   style={{ background: "rgba(217,161,32,0.12)", border: "1px solid rgba(217,161,32,0.4)" }}
                 >
                   <div className="text-center mb-6">
-                    <motion.span
-                      className="text-4xl inline-block"
+                    <motion.span className="text-4xl inline-block"
                       animate={{ rotate: [0, -10, 10, -10, 0] }}
-                      transition={{ duration: 0.6, repeat: 2, repeatDelay: 1 }}
-                    >
+                      transition={{ duration: 0.6, repeat: 2, repeatDelay: 1 }}>
                       📡
                     </motion.span>
                     <p className="text-lg md:text-xl font-heading font-bold mt-3 mb-2" style={{ color: "#f5c542" }}>
@@ -425,18 +403,14 @@ const CoverageChecker = () => {
 
                   {!leadSent ? (
                     <form onSubmit={handleLeadSubmit} className="space-y-3 max-w-sm mx-auto">
-                      <input
-                        type="text" required placeholder="O teu nome" value={leadName}
+                      <input type="text" required placeholder="O teu nome" value={leadName}
                         onChange={(e) => setLeadName(e.target.value)}
                         className="w-full h-12 px-4 rounded-xl text-sm font-body outline-none"
-                        style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(217,161,32,0.3)", color: "#f9fffe", backdropFilter: "blur(20px)" }}
-                      />
-                      <input
-                        type="tel" required placeholder="O teu teléfono" value={leadPhone}
+                        style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(217,161,32,0.3)", color: "#f9fffe", backdropFilter: "blur(20px)" }} />
+                      <input type="tel" required placeholder="O teu teléfono" value={leadPhone}
                         onChange={(e) => setLeadPhone(e.target.value)}
                         className="w-full h-12 px-4 rounded-xl text-sm font-body outline-none"
-                        style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(217,161,32,0.3)", color: "#f9fffe", backdropFilter: "blur(20px)" }}
-                      />
+                        style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(217,161,32,0.3)", color: "#f9fffe", backdropFilter: "blur(20px)" }} />
                       <button type="submit" className="w-full h-12 rounded-xl text-sm font-heading font-bold transition-all hover:scale-105"
                         style={{ background: "linear-gradient(135deg, #f5c542, #5bc993)", color: "#0d2b1e" }}>
                         Que me chamen agora 📞
@@ -452,7 +426,6 @@ const CoverageChecker = () => {
                     Tamén podes escribirnos a info@galifibra.es ou chamar ao 612 215 904
                   </p>
 
-                  {/* Satellite option */}
                   <div className="mt-6 rounded-xl p-4 text-center" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(91,201,147,0.2)" }}>
                     <p className="text-sm font-body mb-1" style={{ color: "rgba(249,255,254,0.7)" }}>Ou mira a nosa solución por satélite:</p>
                     <p className="text-lg font-heading font-bold" style={{ color: "#5bc993" }}>200 Mbps por 35€/mes</p>
@@ -480,32 +453,16 @@ const CoverageChecker = () => {
         </ScrollReveal>
       </div>
 
-      {/* Pulse marker CSS */}
       <style>{`
-        .coverage-pulse-marker {
-          background: none;
-          border: none;
-        }
+        .coverage-pulse-marker { background: none; border: none; }
         .pulse-dot {
-          width: 10px;
-          height: 10px;
-          background: #5bc993;
-          border-radius: 50%;
-          position: absolute;
-          top: 3px;
-          left: 3px;
-          z-index: 2;
+          width: 10px; height: 10px; background: #5bc993; border-radius: 50%;
+          position: absolute; top: 3px; left: 3px; z-index: 2;
         }
         .pulse-ring {
-          width: 24px;
-          height: 24px;
-          border: 2px solid #5bc993;
-          border-radius: 50%;
-          position: absolute;
-          top: -4px;
-          left: -4px;
-          animation: pulse-ring 2s ease-out infinite;
-          opacity: 0;
+          width: 24px; height: 24px; border: 2px solid #5bc993; border-radius: 50%;
+          position: absolute; top: -4px; left: -4px;
+          animation: pulse-ring 2s ease-out infinite; opacity: 0;
         }
         @keyframes pulse-ring {
           0% { transform: scale(0.5); opacity: 0.8; }

@@ -5,6 +5,7 @@ import TrustBar from "@/components/TrustBar";
 import PlanConfigurator, { type Selection } from "@/components/PlanConfigurator";
 import ContractingWizard from "@/components/ContractingWizard";
 import WhyGaliFibra from "@/components/WhyGaliFibra";
+import CoverageChecker from "@/components/CoverageChecker";
 import FAQ from "@/components/FAQ";
 import Contact from "@/components/Contact";
 import WhatsAppButton from "@/components/WhatsAppButton";

@@ -93,6 +93,7 @@ const ContractingWizard = ({ selection, onClose }: Props) => {
     bankProof: { file: null, error: null },
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [coverageChecking, setCoverageChecking] = useState(false);
   const [coverageOk, setCoverageOk] = useState(false);
   const [dniValid, setDniValid] = useState<boolean | null>(null);

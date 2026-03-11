@@ -114,43 +114,43 @@ const CoverageChecker = () => {
       if (mapRef.current) return;
 
       const map = L.map(mapContainerRef.current!, { scrollWheelZoom: false }).setView([42.88, -8.54], 8);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
+        maxZoom: 19,
       }).addTo(map);
       mapRef.current = map;
 
-      // Fix tile rendering when container was hidden/zero-size at init
-      setTimeout(() => map.invalidateSize(), 300);
-      setTimeout(() => map.invalidateSize(), 1000);
+      // Fix tile rendering
+      setTimeout(() => map.invalidateSize(), 200);
+      setTimeout(() => map.invalidateSize(), 800);
 
-      // Draw coverage polygons for each municipio
+      // Draw coverage areas — convex hull polygons per municipio
       COVERAGE_DATA.municipios.forEach((m) => {
         const addrs = (COVERAGE_DATA.addresses as Record<string, Address[]>)[m.id] || [];
         if (addrs.length === 0) return;
 
-        const points: [number, number][] = addrs.map((a) => [a.lat, a.lng]);
         const center = municipioCenters.find((mc) => mc.id === m.id);
 
-        if (points.length < 3) {
-          // Too few points for polygon — draw a circle
-          const c = center || { lat: points[0][0], lng: points[0][1] };
+        if (addrs.length < 3) {
+          const c = center || { lat: addrs[0].lat, lng: addrs[0].lng };
           const circle = L.circle([c.lat, c.lng], {
-            radius: 1500,
-            color: "#5bc993",
+            radius: 2000,
+            color: "#1a6b4a",
             fillColor: "#5bc993",
-            fillOpacity: 0.35,
-            weight: 1.5,
-            opacity: 0.6,
+            fillOpacity: 0.3,
+            weight: 2,
+            opacity: 0.7,
           }).addTo(map).bindTooltip(m.name, { direction: "top", sticky: true });
           municipioMarkersRef.current.push(circle);
         } else {
+          const points: [number, number][] = addrs.map((a) => [a.lat, a.lng]);
           const hull = convexHull(points);
-          const expanded = expandPolygon(hull, 1.3);
+          const expanded = expandPolygon(hull, 1.4);
           const polygon = L.polygon(expanded as [number, number][], {
             color: "#1a6b4a",
             fillColor: "#5bc993",
-            fillOpacity: 0.35,
-            weight: 1.5,
+            fillOpacity: 0.3,
+            weight: 2,
             opacity: 0.7,
           }).addTo(map).bindTooltip(m.name, { direction: "top", sticky: true });
           municipioMarkersRef.current.push(polygon);

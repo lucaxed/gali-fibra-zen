@@ -169,8 +169,83 @@ const ContractingWizard = ({ selection, onClose }: Props) => {
     setWizStep(3);
   };
 
-  const handleFinalSubmit = () => {
-    setSubmitted(true);
+  const handleFinalSubmit = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      // Split fullName into nome + apelidos
+      const nameParts = personalData!.fullName.trim().split(/\s+/);
+      const nome = nameParts[0];
+      const apelidos = nameParts.slice(1).join(" ") || "";
+
+      // Upload 3 documents to storage
+      const uploadFile = async (file: File, prefix: string) => {
+        const ext = file.name.split(".").pop();
+        const path = `${Date.now()}-${prefix}.${ext}`;
+        const { data, error } = await supabase.storage.from("contracts-docs").upload(path, file);
+        if (error) throw new Error(`Error subindo ${prefix}: ${error.message}`);
+        const { data: urlData } = supabase.storage.from("contracts-docs").getPublicUrl(data.path);
+        return urlData.publicUrl;
+      };
+
+      const [dniAnversoUrl, dniReversoUrl, bancoUrl] = await Promise.all([
+        uploadFile(docs.dniFront.file!, "dni-anverso"),
+        uploadFile(docs.dniBack.file!, "dni-reverso"),
+        uploadFile(docs.bankProof.file!, "banco"),
+      ]);
+
+      const bankData = bankForm.getValues();
+      const planSummary = JSON.stringify({
+        fibra: selection.fibra,
+        tv: selection.tv,
+        tvAddons: selection.tvAddons,
+        extraDecoders: selection.extraDecoders,
+        mobileLines: selection.mobileLines,
+        fixo: selection.fixo,
+        satellite: selection.satellite,
+      });
+
+      // Insert contract row
+      const { error: insertError } = await supabase.from("contracts").insert({
+        nome,
+        apelidos,
+        dni_nie: personalData!.dniNie,
+        data_nacemento: personalData!.birthDate,
+        telefono: personalData!.phone,
+        email: personalData!.email,
+        enderezo: `${personalData!.street} ${personalData!.number}${personalData!.floor ? `, ${personalData!.floor}` : ""}`,
+        concello: personalData!.city,
+        cp: personalData!.postalCode,
+        iban: bankData.iban,
+        titular_conta: bankData.accountHolder,
+        plan_seleccionado: planSummary,
+        precio_total: total(),
+        dni_anverso_url: dniAnversoUrl,
+        dni_reverso_url: dniReversoUrl,
+        banco_url: bancoUrl,
+      });
+
+      if (insertError) throw new Error(insertError.message);
+
+      // Call edge function to notify admin (fire and forget)
+      supabase.functions.invoke("notify-admin", {
+        body: {
+          nome,
+          apelidos,
+          email: personalData!.email,
+          telefono: personalData!.phone,
+          concello: personalData!.city,
+          plan: planSummary,
+          total: total(),
+        },
+      }).catch(() => {}); // Don't block on email failure
+
+      setSubmitted(true);
+    } catch (err: any) {
+      toast.error("Erro ao enviar a solicitude: " + (err.message || "Inténtao de novo"));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const stepLabels = ["Datos persoais", "Documentación", "Datos bancarios", "Confirmación"];

@@ -133,14 +133,38 @@
   }
 }
 
-/* Fix Leaflet tiles broken by Tailwind's CSS reset */
+/* Fix Leaflet tiles broken by Tailwind's CSS reset (preflight) */
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
 .leaflet-container img {
   max-width: none !important;
-  height: auto;
+  max-height: none !important;
 }
-.leaflet-tile-pane {
-  opacity: 1 !important;
+.leaflet-tile {
+  filter: inherit;
+  visibility: inherit;
+}
+.leaflet-container img.leaflet-tile {
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  width: 256px;
+  height: 256px;
 }
 .leaflet-container {
   z-index: 0;
+  outline-offset: 1px;
 }

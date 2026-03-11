@@ -20,6 +20,7 @@ const Index = () => {
       <Hero />
       <TrustBar />
       <PlanConfigurator onContract={setContractSelection} />
+      <CoverageChecker />
       <WhyGaliFibra />
       <FAQ />
       <Contact />

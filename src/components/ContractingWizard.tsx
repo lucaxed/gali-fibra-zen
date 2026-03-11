@@ -555,8 +555,8 @@ const ContractingWizard = ({ selection, onClose }: Props) => {
 
               <div className="flex gap-4">
                 <Button variant="outline" onClick={() => setWizStep(2)} className="flex-1 rounded-xl">Anterior</Button>
-                <Button onClick={handleFinalSubmit} className="flex-1 bg-primary text-primary-foreground rounded-xl font-heading font-bold py-6 text-lg">
-                  Enviar solicitude de contratación
+                <Button onClick={handleFinalSubmit} disabled={submitting} className="flex-1 bg-primary text-primary-foreground rounded-xl font-heading font-bold py-6 text-lg">
+                  {submitting ? "Enviando..." : "Enviar solicitude de contratación"}
                 </Button>
               </div>
             </motion.div>

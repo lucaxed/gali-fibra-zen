@@ -333,14 +333,6 @@ const CoverageChecker = () => {
               )}
             </AnimatePresence>
 
-            {/* Mobile map */}
-            {typeof window !== "undefined" && window.innerWidth < 768 && (
-              <div
-                ref={mapContainerRef}
-                className="rounded-[20px] overflow-hidden h-[260px] md:hidden"
-                style={{ boxShadow: "0 0 40px rgba(91,201,147,0.2)" }}
-              />
-            )}
 
             {/* RESULT A — Coverage available */}
             <AnimatePresence>

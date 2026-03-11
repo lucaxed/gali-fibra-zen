@@ -132,3 +132,15 @@
     background-image: var(--gradient-hero);
   }
 }
+
+/* Fix Leaflet tiles broken by Tailwind's CSS reset */
+.leaflet-container img {
+  max-width: none !important;
+  height: auto;
+}
+.leaflet-tile-pane {
+  opacity: 1 !important;
+}
+.leaflet-container {
+  z-index: 0;
+}

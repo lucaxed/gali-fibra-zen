@@ -18,36 +18,6 @@ interface MunicipioCenter {
   lng: number;
 }
 
-// Convex hull (Graham scan) to create municipality polygons
-function convexHull(points: [number, number][]): [number, number][] {
-  if (points.length < 3) return points;
-  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cross = (o: [number, number], a: [number, number], b: [number, number]) =>
-    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lower: [number, number][] = [];
-  for (const p of sorted) {
-    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
-    lower.push(p);
-  }
-  const upper: [number, number][] = [];
-  for (const p of sorted.reverse()) {
-    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
-    upper.push(p);
-  }
-  upper.pop();
-  lower.pop();
-  return lower.concat(upper);
-}
-
-// Expand polygon slightly outward from centroid for better visual coverage
-function expandPolygon(points: [number, number][], factor: number): [number, number][] {
-  const cx = points.reduce((s, p) => s + p[0], 0) / points.length;
-  const cy = points.reduce((s, p) => s + p[1], 0) / points.length;
-  return points.map(([x, y]) => [
-    cx + (x - cx) * factor,
-    cy + (y - cy) * factor,
-  ]);
-}
 
 const CoverageChecker = () => {
   const [municipioQuery, setMunicipioQuery] = useState("");
@@ -124,37 +94,18 @@ const CoverageChecker = () => {
       setTimeout(() => map.invalidateSize(), 200);
       setTimeout(() => map.invalidateSize(), 800);
 
-      // Draw coverage areas — convex hull polygons per municipio
-      COVERAGE_DATA.municipios.forEach((m) => {
-        const addrs = (COVERAGE_DATA.addresses as Record<string, Address[]>)[m.id] || [];
-        if (addrs.length === 0) return;
-
-        const center = municipioCenters.find((mc) => mc.id === m.id);
-
-        if (addrs.length < 3) {
-          const c = center || { lat: addrs[0].lat, lng: addrs[0].lng };
-          const circle = L.circle([c.lat, c.lng], {
-            radius: 2000,
-            color: "#1a6b4a",
-            fillColor: "#5bc993",
-            fillOpacity: 0.3,
-            weight: 2,
-            opacity: 0.7,
-          }).addTo(map).bindTooltip(m.name, { direction: "top", sticky: true });
-          municipioMarkersRef.current.push(circle);
-        } else {
-          const points: [number, number][] = addrs.map((a) => [a.lat, a.lng]);
-          const hull = convexHull(points);
-          const expanded = expandPolygon(hull, 1.4);
-          const polygon = L.polygon(expanded as [number, number][], {
-            color: "#1a6b4a",
-            fillColor: "#5bc993",
-            fillOpacity: 0.3,
-            weight: 2,
-            opacity: 0.7,
-          }).addTo(map).bindTooltip(m.name, { direction: "top", sticky: true });
-          municipioMarkersRef.current.push(polygon);
-        }
+      // Add pulsing circle markers for each municipio
+      municipioCenters.forEach((mc) => {
+        const pulsingIcon = L.divIcon({
+          className: "coverage-pulse-marker",
+          html: `<div class="pulse-dot"></div><div class="pulse-ring"></div>`,
+          iconSize: [16, 16],
+          iconAnchor: [8, 8],
+        });
+        const marker = L.marker([mc.lat, mc.lng], { icon: pulsingIcon })
+          .addTo(map)
+          .bindTooltip(mc.name, { direction: "top", offset: [0, -10] });
+        municipioMarkersRef.current.push(marker);
       });
     };
 
@@ -500,6 +451,22 @@ const CoverageChecker = () => {
         </ScrollReveal>
       </div>
 
+      <style>{`
+        .coverage-pulse-marker { background: none; border: none; }
+        .pulse-dot {
+          width: 10px; height: 10px; background: #5bc993; border-radius: 50%;
+          position: absolute; top: 3px; left: 3px; z-index: 2;
+        }
+        .pulse-ring {
+          width: 24px; height: 24px; border: 2px solid #5bc993; border-radius: 50%;
+          position: absolute; top: -4px; left: -4px;
+          animation: pulse-ring 2s ease-out infinite; opacity: 0;
+        }
+        @keyframes pulse-ring {
+          0% { transform: scale(0.5); opacity: 0.8; }
+          100% { transform: scale(2); opacity: 0; }
+        }
+      `}</style>
     </section>
   );
 };

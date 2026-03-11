@@ -10,6 +10,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import type { Selection } from "./PlanConfigurator";
 import { fibraPlans, tvPlans, tvAddons, mobilePlans, fixoPlans, satellitePlans, DECODER_EXTRA_PRICE } from "@/constants/plans";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 // --- DNI/NIE validation ---
 function validateDNI(dni: string): boolean {

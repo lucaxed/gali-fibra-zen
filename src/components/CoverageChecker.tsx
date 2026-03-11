@@ -226,12 +226,12 @@ const CoverageChecker = () => {
           </p>
         </ScrollReveal>
 
-        {/* MAP — desktop above, mobile below inputs */}
+        {/* MAP */}
         <ScrollReveal>
-          <div className="hidden md:block mb-8">
+          <div className="order-last md:order-none mb-4 md:mb-8">
             <div
               ref={mapContainerRef}
-              className="rounded-[20px] overflow-hidden h-[380px]"
+              className="rounded-[20px] overflow-hidden h-[260px] md:h-[380px]"
               style={{ boxShadow: "0 0 40px rgba(91,201,147,0.2)" }}
             />
           </div>

@@ -18,36 +18,6 @@ interface MunicipioCenter {
   lng: number;
 }
 
-// Convex hull (Graham scan) to create municipality polygons
-function convexHull(points: [number, number][]): [number, number][] {
-  if (points.length < 3) return points;
-  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cross = (o: [number, number], a: [number, number], b: [number, number]) =>
-    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lower: [number, number][] = [];
-  for (const p of sorted) {
-    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
-    lower.push(p);
-  }
-  const upper: [number, number][] = [];
-  for (const p of sorted.reverse()) {
-    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
-    upper.push(p);
-  }
-  upper.pop();
-  lower.pop();
-  return lower.concat(upper);
-}
-
-// Expand polygon slightly outward from centroid for better visual coverage
-function expandPolygon(points: [number, number][], factor: number): [number, number][] {
-  const cx = points.reduce((s, p) => s + p[0], 0) / points.length;
-  const cy = points.reduce((s, p) => s + p[1], 0) / points.length;
-  return points.map(([x, y]) => [
-    cx + (x - cx) * factor,
-    cy + (y - cy) * factor,
-  ]);
-}
 
 const CoverageChecker = () => {
   const [municipioQuery, setMunicipioQuery] = useState("");

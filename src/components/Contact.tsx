@@ -24,6 +24,11 @@ const Contact = () => {
           <p className="text-center text-muted-foreground mb-4 max-w-lg mx-auto">
             Temos ganas de falar contigo. Escríbenos e chamámoste en menos de 2 horas.
           </p>
+          <div className="flex flex-wrap justify-center gap-4 mb-4 text-sm text-muted-foreground font-body">
+            <a href="tel:+34612215904" className="hover:text-foreground transition-colors">📞 612 215 904</a>
+            <a href="mailto:info@galifibra.es" className="hover:text-foreground transition-colors">📧 info@galifibra.es</a>
+            <a href="https://wa.me/34612215904" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">💬 WhatsApp</a>
+          </div>
           <div className="flex justify-center mb-10">
             <div className="glass-card px-5 py-2 text-sm font-body text-muted-foreground">
               📞 Luns a Venres · 9:00 – 20:00 · Sábados · 10:00 – 14:00

@@ -5,6 +5,7 @@ const Footer = () => (
         <div className="text-center md:text-left">
           <h3 className="font-heading font-extrabold text-xl">GaliFibra</h3>
           <p className="text-sm text-muted-foreground font-body mt-1">Distribuidores Oficiais Xanela en Galicia</p>
+          <p className="text-sm text-muted-foreground font-body mt-1">📞 612 215 904 · 📧 info@galifibra.es</p>
         </div>
         <div className="flex gap-6 text-sm text-muted-foreground font-body">
           <a href="#" className="hover:text-foreground transition-colors">Aviso legal</a>

@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 
 const WhatsAppButton = () => (
   <motion.a
-    href="https://wa.me/34600000000?text=Ola!%20Quero%20información%20sobre%20GaliFibra"
+    href="https://wa.me/34612215904?text=Ola!%20Quero%20información%20sobre%20GaliFibra"
     target="_blank"
     rel="noopener noreferrer"
     className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-[hsl(142,70%,45%)] flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"

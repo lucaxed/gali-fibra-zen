@@ -94,37 +94,18 @@ const CoverageChecker = () => {
       setTimeout(() => map.invalidateSize(), 200);
       setTimeout(() => map.invalidateSize(), 800);
 
-      // Draw coverage areas — convex hull polygons per municipio
-      COVERAGE_DATA.municipios.forEach((m) => {
-        const addrs = (COVERAGE_DATA.addresses as Record<string, Address[]>)[m.id] || [];
-        if (addrs.length === 0) return;
-
-        const center = municipioCenters.find((mc) => mc.id === m.id);
-
-        if (addrs.length < 3) {
-          const c = center || { lat: addrs[0].lat, lng: addrs[0].lng };
-          const circle = L.circle([c.lat, c.lng], {
-            radius: 2000,
-            color: "#1a6b4a",
-            fillColor: "#5bc993",
-            fillOpacity: 0.3,
-            weight: 2,
-            opacity: 0.7,
-          }).addTo(map).bindTooltip(m.name, { direction: "top", sticky: true });
-          municipioMarkersRef.current.push(circle);
-        } else {
-          const points: [number, number][] = addrs.map((a) => [a.lat, a.lng]);
-          const hull = convexHull(points);
-          const expanded = expandPolygon(hull, 1.4);
-          const polygon = L.polygon(expanded as [number, number][], {
-            color: "#1a6b4a",
-            fillColor: "#5bc993",
-            fillOpacity: 0.3,
-            weight: 2,
-            opacity: 0.7,
-          }).addTo(map).bindTooltip(m.name, { direction: "top", sticky: true });
-          municipioMarkersRef.current.push(polygon);
-        }
+      // Add pulsing circle markers for each municipio
+      municipioCenters.forEach((mc) => {
+        const pulsingIcon = L.divIcon({
+          className: "coverage-pulse-marker",
+          html: `<div class="pulse-dot"></div><div class="pulse-ring"></div>`,
+          iconSize: [16, 16],
+          iconAnchor: [8, 8],
+        });
+        const marker = L.marker([mc.lat, mc.lng], { icon: pulsingIcon })
+          .addTo(map)
+          .bindTooltip(mc.name, { direction: "top", offset: [0, -10] });
+        municipioMarkersRef.current.push(marker);
       });
     };
 

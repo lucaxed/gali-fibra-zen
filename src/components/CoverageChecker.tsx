@@ -500,22 +500,6 @@ const CoverageChecker = () => {
         </ScrollReveal>
       </div>
 
-      <style>{`
-        .coverage-pulse-marker { background: none; border: none; }
-        .pulse-dot {
-          width: 10px; height: 10px; background: #5bc993; border-radius: 50%;
-          position: absolute; top: 3px; left: 3px; z-index: 2;
-        }
-        .pulse-ring {
-          width: 24px; height: 24px; border: 2px solid #5bc993; border-radius: 50%;
-          position: absolute; top: -4px; left: -4px;
-          animation: pulse-ring 2s ease-out infinite; opacity: 0;
-        }
-        @keyframes pulse-ring {
-          0% { transform: scale(0.5); opacity: 0.8; }
-          100% { transform: scale(2); opacity: 0; }
-        }
-      `}</style>
     </section>
   );
 };

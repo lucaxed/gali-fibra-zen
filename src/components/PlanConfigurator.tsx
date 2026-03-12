@@ -157,6 +157,12 @@ const PlanConfigurator = ({ onContract }: { onContract: (sel: Selection) => void
               {/* STEP 1: TV */}
               {step === 1 && (
                 <motion.div key="tv" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+                  {/* TV Promo badge */}
+                  <div className="glass-card p-3 mb-6 text-center">
+                    <p className="text-sm font-heading font-bold text-foreground">
+                      📺 TV Básica GRATIS 3 meses para clientes de fibra ou móbil · Despois 4,50€ · Sen permanencia
+                    </p>
+                  </div>
                   <div className="flex items-center gap-3 mb-6">
                     <Switch checked={!!sel.tv} onCheckedChange={v => !v && setSel(s => ({ ...s, tv: null, tvAddons: [], extraDecoders: 0 }))} />
                     <span className="font-body text-sm">Engadir TV</span>
@@ -167,7 +173,8 @@ const PlanConfigurator = ({ onContract }: { onContract: (sel: Selection) => void
                         {tvPlans.map(plan => (
                           <div key={plan.id} className={cardClass(sel.tv?.id === plan.id)} onClick={() => setSel(s => ({ ...s, tv: plan }))}>
                             <h3 className="font-heading font-bold mb-1">{plan.name}</h3>
-                            <p className="text-sm text-muted-foreground mb-2">{plan.channels}</p>
+                            <p className="text-sm text-muted-foreground mb-1">{plan.channels}</p>
+                            <p className="text-xs text-muted-foreground mb-2">4 dispositivos simultáneos</p>
                             <span className="text-2xl font-heading font-extrabold">{plan.price}€</span>
                             <span className="text-sm text-muted-foreground">/mes</span>
                           </div>

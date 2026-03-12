@@ -367,6 +367,7 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
                   <Input {...personalForm.register("fullName")} className="mt-1" />
                   {personalForm.formState.errors.fullName && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.fullName.message}</p>}
                 </div>
+                {!isEmpresa && (
                 <div>
                   <Label className="text-sm font-body">Data de nacemento</Label>
                   <Input type="date" max={getMaxBirthDate()} {...personalForm.register("birthDate")} className="mt-1" />
@@ -374,6 +375,7 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
                     <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.birthDate.message}</p>
                   )}
                 </div>
+                )}
                 <div>
                   <Label className="text-sm font-body">{isEmpresa ? "CIF da empresa" : "DNI / NIE"}</Label>
                   <div className="relative">

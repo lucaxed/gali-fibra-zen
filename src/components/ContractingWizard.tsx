@@ -165,7 +165,7 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
   const handleDniBlur = () => {
     const val = personalForm.getValues("dniNie");
     if (val && val.length >= 7) {
-      setDniValid(validateDNI(val));
+      setDniValid(isEmpresa ? validateCIF(val) : validateDNI(val));
     } else {
       setDniValid(null);
     }

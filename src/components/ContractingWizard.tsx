@@ -278,7 +278,7 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
     }
   };
 
-  const stepLabels = ["Datos persoais", "Documentación", "Datos bancarios", "Confirmación"];
+  const stepLabels = [isEmpresa ? "Datos da empresa" : "Datos persoais", "Documentación", "Datos bancarios", "Confirmación"];
   const progress = ((wizStep + 1) / 4) * 100;
 
   const docZones: { key: "dniFront" | "dniBack" | "bankProof"; icon: string; label: string; subtext?: string }[] = isEmpresa

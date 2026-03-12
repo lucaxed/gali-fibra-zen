@@ -31,6 +31,30 @@ function validateDNI(dni: string): boolean {
   return false;
 }
 
+// --- CIF validation (Spanish company tax ID) ---
+function validateCIF(cif: string): boolean {
+  const upper = cif.toUpperCase().trim();
+  const cifRegex = /^[ABCDEFGHJKLMNPQRSUVW]\d{7}[\dA-J]$/;
+  if (!cifRegex.test(upper)) return false;
+  const digits = upper.slice(1, 8);
+  let sumEven = 0;
+  let sumOdd = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = parseInt(digits[i]);
+    if (i % 2 === 0) {
+      const doubled = d * 2;
+      sumOdd += Math.floor(doubled / 10) + (doubled % 10);
+    } else {
+      sumEven += d;
+    }
+  }
+  const total = sumEven + sumOdd;
+  const control = (10 - (total % 10)) % 10;
+  const lastChar = upper.slice(-1);
+  const controlLetters = 'JABCDEFGHI';
+  return lastChar === String(control) || lastChar === controlLetters[control];
+}
+
 // --- Age validation (18+) ---
 function getMaxBirthDate(): string {
   const d = new Date();
@@ -48,10 +72,14 @@ function isAtLeast18(dateStr: string): boolean {
   return age >= 18;
 }
 
-const personalSchema = z.object({
-  fullName: z.string().min(2, "Introduce o teu nome").max(100),
-  birthDate: z.string().min(1, "Introduce a data").refine(isAtLeast18, "Debes ser maior de 18 anos para contratar"),
-  dniNie: z.string().min(7, "DNI/NIE inválido").max(12).refine(validateDNI, "DNI / NIE non válido. Comproba o número e a letra."),
+const createPersonalSchema = (isEmpresa: boolean) => z.object({
+  fullName: z.string().min(2, isEmpresa ? "Introduce o nome da empresa" : "Introduce o teu nome").max(100),
+  birthDate: isEmpresa
+    ? z.string().optional()
+    : z.string().min(1, "Introduce a data").refine(isAtLeast18, "Debes ser maior de 18 anos para contratar"),
+  dniNie: isEmpresa
+    ? z.string().min(7, "CIF inválido").max(12).refine(validateCIF, "CIF non válido. Comproba o formato (ex: B12345678).")
+    : z.string().min(7, "DNI/NIE inválido").max(12).refine(validateDNI, "DNI / NIE non válido. Comproba o número e a letra."),
   phone: z.string().min(9, "Teléfono inválido").max(15),
   email: z.string().email("Email inválido").max(255),
   street: z.string().min(2, "Introduce a rúa").max(200),
@@ -67,7 +95,7 @@ const bankSchema = z.object({
   sepaConsent: z.literal(true, { errorMap: () => ({ message: "Debes autorizar a domiciliación" }) }),
 });
 
-type PersonalData = z.infer<typeof personalSchema>;
+type PersonalData = z.infer<ReturnType<typeof createPersonalSchema>>;
 type BankData = z.infer<typeof bankSchema>;
 
 interface DocFile {
@@ -98,8 +126,9 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
   const [coverageChecking, setCoverageChecking] = useState(false);
   const [coverageOk, setCoverageOk] = useState(false);
   const [dniValid, setDniValid] = useState<boolean | null>(null);
+  const isEmpresa = !!empresasPlanName;
 
-  const personalForm = useForm<PersonalData>({ resolver: zodResolver(personalSchema), mode: "onBlur" });
+  const personalForm = useForm<PersonalData>({ resolver: zodResolver(createPersonalSchema(isEmpresa)), mode: "onBlur" });
   const bankForm = useForm<BankData>({ resolver: zodResolver(bankSchema) });
 
   const total = () => {
@@ -136,7 +165,7 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
   const handleDniBlur = () => {
     const val = personalForm.getValues("dniNie");
     if (val && val.length >= 7) {
-      setDniValid(validateDNI(val));
+      setDniValid(isEmpresa ? validateCIF(val) : validateDNI(val));
     } else {
       setDniValid(null);
     }
@@ -249,14 +278,20 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
     }
   };
 
-  const stepLabels = ["Datos persoais", "Documentación", "Datos bancarios", "Confirmación"];
+  const stepLabels = [isEmpresa ? "Datos da empresa" : "Datos persoais", "Documentación", "Datos bancarios", "Confirmación"];
   const progress = ((wizStep + 1) / 4) * 100;
 
-  const docZones: { key: "dniFront" | "dniBack" | "bankProof"; icon: string; label: string; subtext?: string }[] = [
-    { key: "dniFront", icon: "📄", label: "DNI / NIE — Parte dianteira (anverso)" },
-    { key: "dniBack", icon: "📄", label: "DNI / NIE — Parte traseira (reverso)" },
-    { key: "bankProof", icon: "🏦", label: "Comprobante de titularidade bancaria", subtext: "Extracto bancario, certificado de conta ou captura que mostre o teu nome e IBAN" },
-  ];
+  const docZones: { key: "dniFront" | "dniBack" | "bankProof"; icon: string; label: string; subtext?: string }[] = isEmpresa
+    ? [
+        { key: "dniFront", icon: "🏢", label: "Tarxeta CIF da empresa (anverso)" },
+        { key: "dniBack", icon: "🏢", label: "Tarxeta CIF da empresa (reverso) ou escritura" },
+        { key: "bankProof", icon: "🏦", label: "Comprobante de titularidade bancaria", subtext: "Extracto bancario, certificado de conta ou captura que mostre o nome da empresa e IBAN" },
+      ]
+    : [
+        { key: "dniFront", icon: "📄", label: "DNI / NIE — Parte dianteira (anverso)" },
+        { key: "dniBack", icon: "📄", label: "DNI / NIE — Parte traseira (reverso)" },
+        { key: "bankProof", icon: "🏦", label: "Comprobante de titularidade bancaria", subtext: "Extracto bancario, certificado de conta ou captura que mostre o teu nome e IBAN" },
+      ];
 
   if (submitted) {
     return (
@@ -327,11 +362,12 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
               onSubmit={personalForm.handleSubmit(handlePersonalSubmit)} className="space-y-4"
             >
               <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-sm font-body">Nome completo</Label>
+              <div>
+                  <Label className="text-sm font-body">{isEmpresa ? "Nome da empresa" : "Nome completo"}</Label>
                   <Input {...personalForm.register("fullName")} className="mt-1" />
                   {personalForm.formState.errors.fullName && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.fullName.message}</p>}
                 </div>
+                {!isEmpresa && (
                 <div>
                   <Label className="text-sm font-body">Data de nacemento</Label>
                   <Input type="date" max={getMaxBirthDate()} {...personalForm.register("birthDate")} className="mt-1" />
@@ -339,13 +375,14 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
                     <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.birthDate.message}</p>
                   )}
                 </div>
+                )}
                 <div>
-                  <Label className="text-sm font-body">DNI / NIE</Label>
+                  <Label className="text-sm font-body">{isEmpresa ? "CIF da empresa" : "DNI / NIE"}</Label>
                   <div className="relative">
                     <Input
                       {...personalForm.register("dniNie", { onBlur: handleDniBlur })}
                       className="mt-1 pr-10"
-                      placeholder="12345678A"
+                      placeholder={isEmpresa ? "B12345678" : "12345678A"}
                     />
                     {dniValid !== null && (
                       <span className={`absolute right-3 top-1/2 -translate-y-1/2 mt-0.5 text-lg ${dniValid ? "text-green-500" : "text-destructive"}`}>
@@ -523,7 +560,7 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
                   <h4 className="font-heading font-bold text-sm mb-3">Datos do cliente</h4>
                   <div className="text-sm font-body text-muted-foreground space-y-1">
                     <p><strong className="text-foreground">{personalData.fullName}</strong></p>
-                    <p>DNI/NIE: {personalData.dniNie} · Tel: {personalData.phone}</p>
+                    <p>{isEmpresa ? "CIF" : "DNI/NIE"}: {personalData.dniNie} · Tel: {personalData.phone}</p>
                     <p>{personalData.email}</p>
                     <p>{personalData.street} {personalData.number}{personalData.floor ? `, ${personalData.floor}` : ""} — {personalData.city} ({personalData.postalCode})</p>
                   </div>

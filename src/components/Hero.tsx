@@ -22,6 +22,8 @@ const AnimatedCounter = ({ target }: { target: number }) => {
 };
 
 const Hero = () => {
+  const [immersiveOpen, setImmersiveOpen] = useState(false);
+
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };

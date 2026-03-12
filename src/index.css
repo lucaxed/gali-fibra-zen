@@ -225,7 +225,35 @@
   100% { transform: scale(3); opacity: 0; }
 }
 
-/* Fix Leaflet tiles broken by Tailwind's CSS reset (preflight) */
+/* Scene 0 — Glitch */
+@keyframes glitch {
+  0% { clip-path: inset(20% 0 60% 0); transform: translateX(-5px); }
+  25% { clip-path: inset(60% 0 10% 0); transform: translateX(5px); }
+  50% { clip-path: inset(40% 0 30% 0); transform: translateX(-3px); }
+  75% { clip-path: inset(10% 0 70% 0); transform: translateX(4px); }
+  100% { clip-path: inset(50% 0 20% 0); transform: translateX(-5px); }
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+@keyframes shatter {
+  0% { transform: scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: scale(0) rotate(15deg) translateY(100px); opacity: 0; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tracePath {
+  0% { stroke-dashoffset: 30; }
+  100% { stroke-dashoffset: 0; }
+}
+
+
 .leaflet-pane,
 .leaflet-tile,
 .leaflet-marker-icon,

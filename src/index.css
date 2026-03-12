@@ -133,6 +133,98 @@
   }
 }
 
+/* ═══ Immersive Experience Animations ═══ */
+
+/* Shimmer border button */
+@property --shimmer-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes shimmer-rotate {
+  to { --shimmer-angle: 360deg; }
+}
+.shimmer-btn {
+  position: relative;
+  z-index: 0;
+}
+.shimmer-btn::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50px;
+  background: conic-gradient(from var(--shimmer-angle), #5bc993, #7ec8e3, #fff, #5bc993);
+  z-index: -1;
+  animation: shimmer-rotate 3s linear infinite;
+}
+.shimmer-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50px;
+  background: #000;
+  z-index: -1;
+}
+
+/* Lightspeed lines */
+@keyframes lightspeed-line {
+  0% { transform: translateX(100vw); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(-120vw); opacity: 0; }
+}
+
+/* Radial pulse for rural scene */
+@keyframes radial-pulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 0.6; transform: scale(1.2); }
+}
+
+/* Gradient mesh morph for CTA scene */
+@keyframes mesh-morph {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Breathing scale */
+@keyframes breathe {
+  0%, 100% { transform: scale(0.97); }
+  50% { transform: scale(1.03); }
+}
+
+/* Floating particles */
+@keyframes particle-float {
+  0% { transform: translateY(0); opacity: 0.2; }
+  50% { opacity: 0.15; }
+  100% { transform: translateY(-100vh); opacity: 0; }
+}
+
+/* Signal bars pulse */
+@keyframes signal-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+/* TV scanlines */
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+/* Network trace */
+@keyframes trace-path {
+  0% { stroke-dashoffset: 1000; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* Dot ripple */
+@keyframes dot-ripple {
+  0% { transform: scale(0); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
 /* Fix Leaflet tiles broken by Tailwind's CSS reset (preflight) */
 .leaflet-pane,
 .leaflet-tile,

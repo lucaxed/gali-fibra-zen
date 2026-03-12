@@ -1,5 +1,6 @@
 import { useState } from "react";
 import CustomCursor from "@/components/CustomCursor";
+import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import TrustBar from "@/components/TrustBar";
 import PlanConfigurator, { type Selection } from "@/components/PlanConfigurator";

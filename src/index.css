@@ -253,6 +253,17 @@
   100% { stroke-dashoffset: 0; }
 }
 
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+@keyframes widget-pulse {
+  0%, 100% { box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+  50% { box-shadow: 0 4px 30px hsl(152 62% 26% / 0.6); }
+}
+
 
 .leaflet-pane,
 .leaflet-tile,

@@ -6,6 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Admin from "./pages/Admin.tsx";
+import ExitIntentPopup from "./components/ExitIntentPopup";
+import SpeedTestWidget from "./components/SpeedTestWidget";
 
 const queryClient = new QueryClient();
 
@@ -22,6 +24,8 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
+      <ExitIntentPopup />
+      <SpeedTestWidget />
     </TooltipProvider>
   </QueryClientProvider>
 );

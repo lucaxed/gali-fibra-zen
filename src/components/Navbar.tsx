@@ -8,7 +8,7 @@ const links = [
   { label: "Contacto", id: "contact" },
 ];
 
-const Navbar = () => {
+const Navbar = ({ topOffset = 0 }: { topOffset?: number }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -27,7 +27,8 @@ const Navbar = () => {
     <motion.header
       initial={{ y: -80 }}
       animate={{ y: 0 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      style={{ top: topOffset }}
+      className={`fixed left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
           ? "bg-background/80 backdrop-blur-xl border-b border-border shadow-sm"
           : "bg-transparent"

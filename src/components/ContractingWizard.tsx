@@ -95,7 +95,7 @@ const bankSchema = z.object({
   sepaConsent: z.literal(true, { errorMap: () => ({ message: "Debes autorizar a domiciliación" }) }),
 });
 
-type PersonalData = z.infer<typeof personalSchema>;
+type PersonalData = z.infer<ReturnType<typeof createPersonalSchema>>;
 type BankData = z.infer<typeof bankSchema>;
 
 interface DocFile {

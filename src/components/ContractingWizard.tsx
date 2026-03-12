@@ -72,10 +72,14 @@ function isAtLeast18(dateStr: string): boolean {
   return age >= 18;
 }
 
-const personalSchema = z.object({
-  fullName: z.string().min(2, "Introduce o teu nome").max(100),
-  birthDate: z.string().min(1, "Introduce a data").refine(isAtLeast18, "Debes ser maior de 18 anos para contratar"),
-  dniNie: z.string().min(7, "DNI/NIE inválido").max(12).refine(validateDNI, "DNI / NIE non válido. Comproba o número e a letra."),
+const createPersonalSchema = (isEmpresa: boolean) => z.object({
+  fullName: z.string().min(2, isEmpresa ? "Introduce o nome da empresa" : "Introduce o teu nome").max(100),
+  birthDate: isEmpresa
+    ? z.string().optional()
+    : z.string().min(1, "Introduce a data").refine(isAtLeast18, "Debes ser maior de 18 anos para contratar"),
+  dniNie: isEmpresa
+    ? z.string().min(7, "CIF inválido").max(12).refine(validateCIF, "CIF non válido. Comproba o formato (ex: B12345678).")
+    : z.string().min(7, "DNI/NIE inválido").max(12).refine(validateDNI, "DNI / NIE non válido. Comproba o número e a letra."),
   phone: z.string().min(9, "Teléfono inválido").max(15),
   email: z.string().email("Email inválido").max(255),
   street: z.string().min(2, "Introduce a rúa").max(200),

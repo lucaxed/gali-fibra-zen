@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const links = [
   { label: "Tarifas", id: "configurator" },
   { label: "Empresas", id: "empresas" },
-  { label: "Cobertura", id: "coverage" },
+  { label: "Cobertura", id: "cobertura" },
   { label: "Contacto", id: "contact" },
 ];
 

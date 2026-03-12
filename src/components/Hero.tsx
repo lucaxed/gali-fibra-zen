@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import ImmersiveExperience from "./ImmersiveExperience";
+import WhyGaliFibra from "./WhyGaliFibra";
 
 const AnimatedCounter = ({ target }: { target: number }) => {
   const [count, setCount] = useState(0);
@@ -22,7 +22,7 @@ const AnimatedCounter = ({ target }: { target: number }) => {
 };
 
 const Hero = () => {
-  const [immersiveOpen, setImmersiveOpen] = useState(false);
+  const [overlayOpen, setOverlayOpen] = useState(false);
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -136,16 +136,37 @@ const Hero = () => {
           className="flex justify-center mt-6"
         >
           <button
-            onClick={() => setImmersiveOpen(true)}
-            className="shimmer-btn font-heading font-bold text-white text-base px-9 py-4 rounded-[50px] transition-all duration-300 hover:bg-white hover:text-black hover:scale-105"
-            style={{ backgroundColor: "#000" }}
+            onClick={() => setOverlayOpen(true)}
+            className="shimmer-btn font-heading cursor-pointer"
+            style={{
+              fontWeight: 800,
+              fontSize: "1rem",
+              color: "white",
+              background: "#000",
+              padding: "16px 40px",
+              borderRadius: "50px",
+              border: "none",
+              position: "relative",
+              zIndex: 0,
+              transition: "all 0.2s",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = "white";
+              e.currentTarget.style.color = "black";
+              e.currentTarget.style.transform = "scale(1.06)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = "#000";
+              e.currentTarget.style.color = "white";
+              e.currentTarget.style.transform = "scale(1)";
+            }}
           >
-            ¿Por qué GaliFibra? Descúbreo →
+            ⚡ Por que GaliFibra? Átrevete a descubrilo
           </button>
         </motion.div>
       </div>
 
-      <ImmersiveExperience open={immersiveOpen} onClose={() => setImmersiveOpen(false)} />
+      <WhyGaliFibra open={overlayOpen} onClose={() => setOverlayOpen(false)} />
     </section>
   );
 };

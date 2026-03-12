@@ -28,7 +28,7 @@ const Navbar = ({ topOffset = 0 }: { topOffset?: number }) => {
       initial={{ y: -80 }}
       animate={{ y: 0 }}
       style={{ top: topOffset }}
-      className={`fixed left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed left-0 right-0 z-[70] transition-all duration-300 ${
         scrolled
           ? "bg-background/80 backdrop-blur-xl border-b border-border shadow-sm"
           : "bg-transparent"

@@ -362,8 +362,8 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
               onSubmit={personalForm.handleSubmit(handlePersonalSubmit)} className="space-y-4"
             >
               <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-sm font-body">Nome completo</Label>
+              <div>
+                  <Label className="text-sm font-body">{isEmpresa ? "Nome da empresa" : "Nome completo"}</Label>
                   <Input {...personalForm.register("fullName")} className="mt-1" />
                   {personalForm.formState.errors.fullName && <p className="text-xs text-destructive mt-1">{personalForm.formState.errors.fullName.message}</p>}
                 </div>

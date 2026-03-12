@@ -31,6 +31,30 @@ function validateDNI(dni: string): boolean {
   return false;
 }
 
+// --- CIF validation (Spanish company tax ID) ---
+function validateCIF(cif: string): boolean {
+  const upper = cif.toUpperCase().trim();
+  const cifRegex = /^[ABCDEFGHJKLMNPQRSUVW]\d{7}[\dA-J]$/;
+  if (!cifRegex.test(upper)) return false;
+  const digits = upper.slice(1, 8);
+  let sumEven = 0;
+  let sumOdd = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = parseInt(digits[i]);
+    if (i % 2 === 0) {
+      const doubled = d * 2;
+      sumOdd += Math.floor(doubled / 10) + (doubled % 10);
+    } else {
+      sumEven += d;
+    }
+  }
+  const total = sumEven + sumOdd;
+  const control = (10 - (total % 10)) % 10;
+  const lastChar = upper.slice(-1);
+  const controlLetters = 'JABCDEFGHI';
+  return lastChar === String(control) || lastChar === controlLetters[control];
+}
+
 // --- Age validation (18+) ---
 function getMaxBirthDate(): string {
   const d = new Date();

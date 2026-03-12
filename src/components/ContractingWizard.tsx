@@ -281,11 +281,17 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
   const stepLabels = ["Datos persoais", "Documentación", "Datos bancarios", "Confirmación"];
   const progress = ((wizStep + 1) / 4) * 100;
 
-  const docZones: { key: "dniFront" | "dniBack" | "bankProof"; icon: string; label: string; subtext?: string }[] = [
-    { key: "dniFront", icon: "📄", label: "DNI / NIE — Parte dianteira (anverso)" },
-    { key: "dniBack", icon: "📄", label: "DNI / NIE — Parte traseira (reverso)" },
-    { key: "bankProof", icon: "🏦", label: "Comprobante de titularidade bancaria", subtext: "Extracto bancario, certificado de conta ou captura que mostre o teu nome e IBAN" },
-  ];
+  const docZones: { key: "dniFront" | "dniBack" | "bankProof"; icon: string; label: string; subtext?: string }[] = isEmpresa
+    ? [
+        { key: "dniFront", icon: "🏢", label: "Tarxeta CIF da empresa (anverso)" },
+        { key: "dniBack", icon: "🏢", label: "Tarxeta CIF da empresa (reverso) ou escritura" },
+        { key: "bankProof", icon: "🏦", label: "Comprobante de titularidade bancaria", subtext: "Extracto bancario, certificado de conta ou captura que mostre o nome da empresa e IBAN" },
+      ]
+    : [
+        { key: "dniFront", icon: "📄", label: "DNI / NIE — Parte dianteira (anverso)" },
+        { key: "dniBack", icon: "📄", label: "DNI / NIE — Parte traseira (reverso)" },
+        { key: "bankProof", icon: "🏦", label: "Comprobante de titularidade bancaria", subtext: "Extracto bancario, certificado de conta ou captura que mostre o teu nome e IBAN" },
+      ];
 
   if (submitted) {
     return (

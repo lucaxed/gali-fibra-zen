@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import ImmersiveExperience from "./ImmersiveExperience";
 
 const AnimatedCounter = ({ target }: { target: number }) => {
   const [count, setCount] = useState(0);

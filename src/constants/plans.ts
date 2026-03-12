@@ -48,7 +48,7 @@ export const fibraPlans: FibraPlan[] = [
 ];
 
 export const tvPlans: TvPlan[] = [
-  { id: "tv-basico", name: "Básico", channels: "+80 canles", price: 4.5 },
+  { id: "tv-basico", name: "Básico", channels: "+90 canles", price: 4.5 },
   { id: "tv-diversion", name: "Diversión", channels: "+110 canles", price: 8.5 },
   { id: "tv-total", name: "Total", channels: "+125 canles", price: 14.9 },
 ];

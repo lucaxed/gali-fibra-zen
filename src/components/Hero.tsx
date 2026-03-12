@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import ImmersiveExperience from "./ImmersiveExperience";
 
 const AnimatedCounter = ({ target }: { target: number }) => {
   const [count, setCount] = useState(0);
@@ -21,6 +22,8 @@ const AnimatedCounter = ({ target }: { target: number }) => {
 };
 
 const Hero = () => {
+  const [immersiveOpen, setImmersiveOpen] = useState(false);
+
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
@@ -124,7 +127,25 @@ const Hero = () => {
             Ver tarifas
           </Button>
         </motion.div>
+
+        {/* Immersive CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.3 }}
+          className="flex justify-center mt-6"
+        >
+          <button
+            onClick={() => setImmersiveOpen(true)}
+            className="shimmer-btn font-heading font-bold text-white text-base px-9 py-4 rounded-[50px] transition-all duration-300 hover:bg-white hover:text-black hover:scale-105"
+            style={{ backgroundColor: "#000" }}
+          >
+            ¿Por qué GaliFibra? Descúbreo →
+          </button>
+        </motion.div>
       </div>
+
+      <ImmersiveExperience open={immersiveOpen} onClose={() => setImmersiveOpen(false)} />
     </section>
   );
 };

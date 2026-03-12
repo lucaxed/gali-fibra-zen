@@ -375,12 +375,12 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
                   )}
                 </div>
                 <div>
-                  <Label className="text-sm font-body">DNI / NIE</Label>
+                  <Label className="text-sm font-body">{isEmpresa ? "CIF da empresa" : "DNI / NIE"}</Label>
                   <div className="relative">
                     <Input
                       {...personalForm.register("dniNie", { onBlur: handleDniBlur })}
                       className="mt-1 pr-10"
-                      placeholder="12345678A"
+                      placeholder={isEmpresa ? "B12345678" : "12345678A"}
                     />
                     {dniValid !== null && (
                       <span className={`absolute right-3 top-1/2 -translate-y-1/2 mt-0.5 text-lg ${dniValid ? "text-green-500" : "text-destructive"}`}>

@@ -21,6 +21,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <CustomCursor />
+      <Navbar />
       <Hero />
       <TrustBar />
       <PlanConfigurator onContract={setContractSelection} />

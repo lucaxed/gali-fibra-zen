@@ -27,7 +27,7 @@ const Index = () => {
       <PlanConfigurator onContract={setContractSelection} />
       <EmpresasSection onContract={(planName) => setEmpresasPlan(planName)} />
       <CoverageChecker />
-      <WhyGaliFibra />
+      
       <FAQ />
       <Contact />
       <StatsCounters />

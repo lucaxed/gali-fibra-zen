@@ -126,8 +126,9 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
   const [coverageChecking, setCoverageChecking] = useState(false);
   const [coverageOk, setCoverageOk] = useState(false);
   const [dniValid, setDniValid] = useState<boolean | null>(null);
+  const isEmpresa = !!empresasPlanName;
 
-  const personalForm = useForm<PersonalData>({ resolver: zodResolver(personalSchema), mode: "onBlur" });
+  const personalForm = useForm<PersonalData>({ resolver: zodResolver(createPersonalSchema(isEmpresa)), mode: "onBlur" });
   const bankForm = useForm<BankData>({ resolver: zodResolver(bankSchema) });
 
   const total = () => {

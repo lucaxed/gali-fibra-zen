@@ -560,7 +560,7 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
                   <h4 className="font-heading font-bold text-sm mb-3">Datos do cliente</h4>
                   <div className="text-sm font-body text-muted-foreground space-y-1">
                     <p><strong className="text-foreground">{personalData.fullName}</strong></p>
-                    <p>DNI/NIE: {personalData.dniNie} · Tel: {personalData.phone}</p>
+                    <p>{isEmpresa ? "CIF" : "DNI/NIE"}: {personalData.dniNie} · Tel: {personalData.phone}</p>
                     <p>{personalData.email}</p>
                     <p>{personalData.street} {personalData.number}{personalData.floor ? `, ${personalData.floor}` : ""} — {personalData.city} ({personalData.postalCode})</p>
                   </div>

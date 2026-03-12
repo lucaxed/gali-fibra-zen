@@ -8,7 +8,7 @@ const links = [
   { label: "Contacto", id: "contact" },
 ];
 
-const Navbar = () => {
+const Navbar = ({ topOffset = 0 }: { topOffset?: number }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 

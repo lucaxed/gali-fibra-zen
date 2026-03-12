@@ -78,9 +78,10 @@ interface DocFile {
 interface Props {
   selection: Selection;
   onClose: () => void;
+  empresasPlanName?: string;
 }
 
-const ContractingWizard = ({ selection, onClose }: Props) => {
+const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
   const [wizStep, setWizStep] = useState(0);
   const [personalData, setPersonalData] = useState<PersonalData | null>(null);
   const [docs, setDocs] = useState<{

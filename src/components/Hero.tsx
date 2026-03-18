@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import WhyGaliFibra from "./WhyGaliFibra";
+import LegalNote from "./LegalNote";
 
 const AnimatedCounter = ({ target }: { target: number }) => {
   const [count, setCount] = useState(0);

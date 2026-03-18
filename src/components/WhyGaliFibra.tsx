@@ -686,6 +686,8 @@ const Scene4 = ({ onClose }: { onClose: () => void }) => {
           </a>
         </div>
 
+        <LegalNote color="dark" className="mt-6 text-center max-w-[500px] mx-auto text-white/45 leading-[1.5]" />
+
         <div className="flex flex-wrap justify-center gap-6 mt-8">
           {["✓ INSTALACIÓN EN 48H", "✓ SEN PERMANENCIA EN MÓBIL", "✓ SOPORTE LOCAL GALEGO", "✓ PREZOS CON IVE"].map((t) => (
             <span key={t} style={{ color: "#5bc993", fontSize: "0.78rem", fontWeight: 600, letterSpacing: "1px" }}>

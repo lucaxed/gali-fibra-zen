@@ -15,9 +15,7 @@ const Footer = () => (
       </div>
       <div className="mt-8 pt-6 border-t border-border text-center">
         <p className="text-xs text-muted-foreground font-body">
-          Todos os prezos inclúen IVE. Permanencia de 12 meses nas tarifas de fibra.
-          <br />
-          GaliFibra é distribuidor oficial de Xanela — a túa fibra.
+          *Prezo de 15€/mes condicionado á contratación doutros produtos Xanela, permanencia mínima de 15 meses e demais condicións comerciais aplicables. | GaliFibra é distribuidor oficial de Xanela — a túa fibra.
         </p>
       </div>
     </div>

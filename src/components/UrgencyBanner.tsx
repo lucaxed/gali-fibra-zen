@@ -12,6 +12,7 @@ const UrgencyBanner = ({ onVisibilityChange }: UrgencyBannerProps) => {
   });
   const [expired, setExpired] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ d: 0, h: 0, m: 0, s: 0 });
+  const [tooltipVisible, setTooltipVisible] = useState(false);
 
   const target = new Date("2026-03-31T23:59:59").getTime();
 

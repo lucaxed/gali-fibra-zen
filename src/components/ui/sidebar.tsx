@@ -153,9 +153,11 @@ const Sidebar = React.forwardRef<
   if (isMobile) {
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+        {/* @ts-ignore */}
         <SheetContent
           data-sidebar="sidebar"
           data-mobile="true"
+          // @ts-ignore
           className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
           style={
             {

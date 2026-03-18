@@ -34,6 +34,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/work" element={<WorkLanding />} />
             <Route path="/work/login" element={<WorkLogin />} />
             <Route path="/gestion" element={<GestionLayout />}>
               <Route index element={<GestionDashboard />} />

@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import LegalNote from "./LegalNote";
 
 /* ═══════════════════════════════════════════════
    SCENE 0 — BROKEN LOADING INTRO

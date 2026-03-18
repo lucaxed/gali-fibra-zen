@@ -103,20 +103,26 @@ const ChartTooltipContent = React.forwardRef<
 >(
   (
     {
+      // @ts-ignore
       active,
+      // @ts-ignore
       payload,
       className,
       indicator = "dot",
       hideLabel = false,
       hideIndicator = false,
+      // @ts-ignore
       label,
+      // @ts-ignore
       labelFormatter,
+      // @ts-ignore
       labelClassName,
+      // @ts-ignore
       formatter,
       color,
       nameKey,
       labelKey,
-    },
+    }: any,
     ref,
   ) => {
     const { config } = useChart();

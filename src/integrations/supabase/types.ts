@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      contact_log: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string
+          parte_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note: string
+          parte_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string
+          parte_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_log_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_log_parte_id_fkey"
+            columns: ["parte_id"]
+            isOneToOne: false
+            referencedRelation: "partes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contracts: {
         Row: {
           apelidos: string
@@ -80,15 +119,128 @@ export type Database = {
         }
         Relationships: []
       }
+      partes: {
+        Row: {
+          address: string
+          assigned_to: string | null
+          client_name: string
+          client_phone: string | null
+          closing_photo: string | null
+          created_at: string
+          distribuidor_ref: string | null
+          id: string
+          incident_description: string | null
+          incident_photo: string | null
+          notes: string | null
+          priority: Database["public"]["Enums"]["parte_priority"]
+          scheduled_date: string
+          scheduled_time: string | null
+          status: Database["public"]["Enums"]["parte_status"]
+          type: Database["public"]["Enums"]["parte_type"]
+          updated_at: string
+          visit_order: number | null
+        }
+        Insert: {
+          address: string
+          assigned_to?: string | null
+          client_name: string
+          client_phone?: string | null
+          closing_photo?: string | null
+          created_at?: string
+          distribuidor_ref?: string | null
+          id?: string
+          incident_description?: string | null
+          incident_photo?: string | null
+          notes?: string | null
+          priority?: Database["public"]["Enums"]["parte_priority"]
+          scheduled_date: string
+          scheduled_time?: string | null
+          status?: Database["public"]["Enums"]["parte_status"]
+          type: Database["public"]["Enums"]["parte_type"]
+          updated_at?: string
+          visit_order?: number | null
+        }
+        Update: {
+          address?: string
+          assigned_to?: string | null
+          client_name?: string
+          client_phone?: string | null
+          closing_photo?: string | null
+          created_at?: string
+          distribuidor_ref?: string | null
+          id?: string
+          incident_description?: string | null
+          incident_photo?: string | null
+          notes?: string | null
+          priority?: Database["public"]["Enums"]["parte_priority"]
+          scheduled_date?: string
+          scheduled_time?: string | null
+          status?: Database["public"]["Enums"]["parte_status"]
+          type?: Database["public"]["Enums"]["parte_type"]
+          updated_at?: string
+          visit_order?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partes_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          color: string | null
+          created_at: string
+          full_name: string
+          id: string
+          is_active: boolean
+          phone: string | null
+          role: Database["public"]["Enums"]["user_role"]
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          full_name: string
+          id: string
+          is_active?: boolean
+          phone?: string | null
+          role?: Database["public"]["Enums"]["user_role"]
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          is_active?: boolean
+          phone?: string | null
+          role?: Database["public"]["Enums"]["user_role"]
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_user_role: {
+        Args: { _user_id: string }
+        Returns: Database["public"]["Enums"]["user_role"]
+      }
     }
     Enums: {
-      [_ in never]: never
+      parte_priority: "normal" | "urgente"
+      parte_status:
+        | "pendiente"
+        | "contactado"
+        | "programado"
+        | "en_curso"
+        | "completado"
+        | "incidencia"
+      parte_type: "instalacion" | "averia"
+      user_role: "gestion" | "trabajador"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -215,6 +367,18 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      parte_priority: ["normal", "urgente"],
+      parte_status: [
+        "pendiente",
+        "contactado",
+        "programado",
+        "en_curso",
+        "completado",
+        "incidencia",
+      ],
+      parte_type: ["instalacion", "averia"],
+      user_role: ["gestion", "trabajador"],
+    },
   },
 } as const

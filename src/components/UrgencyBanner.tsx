@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
+import LegalNote from "./LegalNote";
 
 interface UrgencyBannerProps {
   onVisibilityChange: (visible: boolean) => void;

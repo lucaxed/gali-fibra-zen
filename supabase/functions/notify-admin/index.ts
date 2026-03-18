@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
     `;
 
     // Use onboarding@resend.dev as from address (galifibra.es not verified in Resend)
-    const fromAddress = 'GaliFibra <onboarding@resend.dev>';
+    const fromAddress = 'GaliFibra <notificacions@galifibra.es>';
 
     // Send admin notification
     const adminRes = await fetch('https://api.resend.com/emails', {

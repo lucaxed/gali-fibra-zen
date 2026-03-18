@@ -273,7 +273,7 @@ const Scene1 = ({ containerRef }: { containerRef: React.RefObject<HTMLDivElement
             className="font-heading"
             style={{ fontWeight: 900, color: "white", fontSize: "clamp(4rem,12vw,10rem)" }}
           >
-            15€
+            15€<sup style={{ fontSize: "0.4em" }}>*</sup>
           </p>
           <p className="font-body" style={{ color: "rgba(255,255,255,0.6)", fontSize: "1.2rem" }}>
             /mes durante 12 meses

@@ -257,8 +257,8 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
 
       if (insertError) throw new Error(insertError.message);
 
-      // Call edge function to notify admin (fire and forget)
-      supabase.functions.invoke("notify-admin", {
+      // Call edge function to notify admin and send client confirmation
+      const { error: emailError } = await supabase.functions.invoke("notify-admin", {
         body: {
           nome,
           apelidos,
@@ -268,11 +268,17 @@ const ContractingWizard = ({ selection, onClose, empresasPlanName }: Props) => {
           plan: planSummary,
           total: total(),
         },
-      }).catch(() => {}); // Don't block on email failure
+      });
+
+      if (emailError) {
+        console.error("Email notification failed:", emailError);
+        // Don't block submission — contract is saved, email is secondary
+      }
 
       setSubmitted(true);
     } catch (err: any) {
-      toast.error("Erro ao enviar a solicitude: " + (err.message || "Inténtao de novo"));
+      console.error("Contract submission error:", err);
+      toast.error("Houbo un erro ao enviar. Chámanos ao 612 215 904 ou escríbenos a info@galifibra.es");
     } finally {
       setSubmitting(false);
     }

@@ -10,6 +10,7 @@ import NotFound from "./pages/NotFound.tsx";
 import Admin from "./pages/Admin.tsx";
 import ExitIntentPopup from "./components/ExitIntentPopup";
 import SpeedTestWidget from "./components/SpeedTestWidget";
+import WorkLanding from "./pages/work/WorkLanding";
 import WorkLogin from "./pages/work/Login";
 import GestionLayout from "./pages/work/GestionLayout";
 import GestionDashboard from "./pages/work/GestionDashboard";

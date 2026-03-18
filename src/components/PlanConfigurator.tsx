@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import ScrollReveal from "./ScrollReveal";
+import LegalNote from "./LegalNote";
 import {
   fibraPlans, tvPlans, tvAddons, mobilePlans, fixoPlans, satellitePlans,
   DECODER_EXTRA_PRICE,
@@ -138,6 +139,7 @@ const PlanConfigurator = ({ onContract }: { onContract: (sel: Selection) => void
                         <span className="text-sm text-muted-foreground">/mes</span>
                       </div>
                       {plan.promo && <p className="text-xs text-muted-foreground mt-2">durante {plan.promo.duration}</p>}
+                      {plan.promo && plan.promo.price === 15 && <LegalNote color="light" className="mt-1.5" />}
                     </div>
                   ))}
                 </motion.div>

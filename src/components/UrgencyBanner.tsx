@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
+import LegalNote from "./LegalNote";
 
 interface UrgencyBannerProps {
   onVisibilityChange: (visible: boolean) => void;
@@ -11,6 +12,7 @@ const UrgencyBanner = ({ onVisibilityChange }: UrgencyBannerProps) => {
   });
   const [expired, setExpired] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ d: 0, h: 0, m: 0, s: 0 });
+  const [tooltipVisible, setTooltipVisible] = useState(false);
 
   const target = new Date("2026-03-31T23:59:59").getTime();
 
@@ -50,7 +52,36 @@ const UrgencyBanner = ({ onVisibilityChange }: UrgencyBannerProps) => {
       className="fixed top-0 left-0 right-0 z-[60] h-10 flex items-center justify-center gap-4 bg-primary text-primary-foreground"
       style={{ fontSize: "0.82rem", fontWeight: 600 }}
     >
-      <span className="font-body">🔥 Oferta fundadora · Fibra 1000 Mb a só 15€/mes</span>
+      <span className="font-body relative">
+        🔥 Oferta fundadora · Fibra 1000 Mb a só 15€/mes
+        <sup
+          className="cursor-pointer ml-0.5"
+          onMouseEnter={() => setTooltipVisible(true)}
+          onMouseLeave={() => setTooltipVisible(false)}
+          onClick={() => setTooltipVisible((v) => !v)}
+        >
+          *
+        </sup>
+        {tooltipVisible && (
+          <span
+            className="absolute left-1/2 -translate-x-1/2 z-[70] font-normal not-italic"
+            style={{
+              top: "40px",
+              background: "rgba(0,0,0,0.85)",
+              borderRadius: "6px",
+              padding: "8px 12px",
+              fontSize: "0.72rem",
+              maxWidth: "280px",
+              color: "white",
+              lineHeight: 1.4,
+              whiteSpace: "normal",
+              textAlign: "left",
+            }}
+          >
+            *Prezo de 15€/mes condicionado á contratación doutros produtos Xanela, permanencia mínima de 15 meses e demais condicións comerciais aplicables.
+          </span>
+        )}
+      </span>
       <span className="hidden sm:inline font-body">
         Remata en: {timeLeft.d}d {pad(timeLeft.h)}h {pad(timeLeft.m)}m {pad(timeLeft.s)}s
       </span>

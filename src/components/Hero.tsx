@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import WhyGaliFibra from "./WhyGaliFibra";
+import LegalNote from "./LegalNote";
 
 const AnimatedCounter = ({ target }: { target: number }) => {
   const [count, setCount] = useState(0);
@@ -87,6 +88,7 @@ const Hero = () => {
         >
           <div className="promo-pulse glass-card px-6 py-3 text-base font-heading font-bold text-foreground">
             🔥 Fibra 1000 Mb por só <span className="text-secondary">15€/mes</span> durante 12 meses
+            <LegalNote color="light" className="mt-1 text-white/55 font-normal" />
           </div>
         </motion.div>
 

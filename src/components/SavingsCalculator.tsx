@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
+import LegalNote from "./LegalNote";
 
 const operators = ["Movistar", "Vodafone", "Orange", "R", "Outro"];
 const services = [
@@ -165,6 +166,7 @@ const SavingsCalculator = () => {
               <p className="text-[#5bc993] text-sm font-semibold mt-4 text-center font-body">
                 ✓ Instalación gratuíta · ✓ Router incluído · ✓ IVE incluído
               </p>
+              <LegalNote color="dark" className="mt-2 text-center text-white/50" />
 
               <button
                 onClick={() => document.getElementById("configurator")?.scrollIntoView({ behavior: "smooth" })}

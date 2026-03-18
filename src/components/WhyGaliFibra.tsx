@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import LegalNote from "./LegalNote";
 
 /* ═══════════════════════════════════════════════
    SCENE 0 — BROKEN LOADING INTRO
@@ -272,7 +273,7 @@ const Scene1 = ({ containerRef }: { containerRef: React.RefObject<HTMLDivElement
             className="font-heading"
             style={{ fontWeight: 900, color: "white", fontSize: "clamp(4rem,12vw,10rem)" }}
           >
-            15€
+            15€<sup style={{ fontSize: "0.4em" }}>*</sup>
           </p>
           <p className="font-body" style={{ color: "rgba(255,255,255,0.6)", fontSize: "1.2rem" }}>
             /mes durante 12 meses
@@ -684,6 +685,8 @@ const Scene4 = ({ onClose }: { onClose: () => void }) => {
             📞 Chamar: 612 215 904
           </a>
         </div>
+
+        <LegalNote color="dark" className="mt-6 text-center max-w-[500px] mx-auto text-white/45 leading-[1.5]" />
 
         <div className="flex flex-wrap justify-center gap-6 mt-8">
           {["✓ INSTALACIÓN EN 48H", "✓ SEN PERMANENCIA EN MÓBIL", "✓ SOPORTE LOCAL GALEGO", "✓ PREZOS CON IVE"].map((t) => (

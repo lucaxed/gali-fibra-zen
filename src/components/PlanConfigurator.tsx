@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import ScrollReveal from "./ScrollReveal";
+import LegalNote from "./LegalNote";
 import {
   fibraPlans, tvPlans, tvAddons, mobilePlans, fixoPlans, satellitePlans,
   DECODER_EXTRA_PRICE,

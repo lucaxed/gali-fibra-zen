@@ -10,6 +10,7 @@ import NotFound from "./pages/NotFound.tsx";
 import Admin from "./pages/Admin.tsx";
 import ExitIntentPopup from "./components/ExitIntentPopup";
 import SpeedTestWidget from "./components/SpeedTestWidget";
+import WorkLanding from "./pages/work/WorkLanding";
 import WorkLogin from "./pages/work/Login";
 import GestionLayout from "./pages/work/GestionLayout";
 import GestionDashboard from "./pages/work/GestionDashboard";
@@ -33,6 +34,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/work" element={<WorkLanding />} />
             <Route path="/work/login" element={<WorkLogin />} />
             <Route path="/gestion" element={<GestionLayout />}>
               <Route index element={<GestionDashboard />} />
